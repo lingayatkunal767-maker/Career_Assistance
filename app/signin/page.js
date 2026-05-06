@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import DotField from '@/components/DotField'
 import ThemeToggle from '@/components/ThemeToggle'
 
@@ -64,12 +65,12 @@ export default function SignInPage() {
       <div className="auth-wrapper">
         <div className="auth-card">
           {/* Back */}
-          <button className="btn-back" onClick={() => router.push('/')}>
+          <Link href="/" className="btn-back" style={{ display: 'inline-flex', textDecoration: 'none' }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5M12 5l-7 7 7 7" />
             </svg>
             Back
-          </button>
+          </Link>
 
           {/* Logo */}
           <div className="auth-card-logo">
@@ -141,9 +142,9 @@ export default function SignInPage() {
 
           <div className="auth-footer">
             Don&apos;t have an account?{' '}
-            <a className="auth-link" onClick={() => router.push('/create-account')} id="create-account-link">
+            <Link href="/create-account" className="auth-link" id="create-account-link">
               Create account
-            </a>
+            </Link>
           </div>
         </div>
       </div>
