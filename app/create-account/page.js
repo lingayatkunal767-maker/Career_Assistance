@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import DotField from '@/components/DotField'
@@ -25,6 +25,11 @@ export default function CreateAccountPage() {
 
   const pwStrength = getPasswordStrength(form.password)
 
+  // Automatically log out if user visits create account, ensuring they MUST sign in/register anew.
+  useEffect(() => {
+    localStorage.removeItem('ca-session')
+  }, [])
+
   const validate = () => {
     const e = {}
     if (!form.name.trim()) e.name = 'Full name is required'
@@ -45,7 +50,7 @@ export default function CreateAccountPage() {
     if (Object.keys(errs).length) { setErrors(errs); return }
 
     setLoading(true)
-    await new Promise(r => setTimeout(r, 1500))
+    await new Promise(r => setTimeout(r, 800))
 
     const users = JSON.parse(localStorage.getItem('ca-users') || '[]')
     if (users.find(u => u.email === form.email)) {
@@ -61,7 +66,7 @@ export default function CreateAccountPage() {
     setLoading(false)
     setSuccess(true)
 
-    setTimeout(() => router.push('/dashboard'), 1500)
+    setTimeout(() => router.push('/dashboard'), 1000)
   }
 
   const strengthLabel = ['', 'Weak', 'Fair', 'Good', 'Strong'][pwStrength] || ''

@@ -1,12 +1,16 @@
 'use client'
 
+import Link from 'next/link'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import DotField from '@/components/DotField'
 import ThemeToggle from '@/components/ThemeToggle'
-import BlurText from '@/components/BlurText'
 
 export default function LandingPage() {
   const router = useRouter()
+
+  // Removed auto-redirect here so users can always see the landing page and click "Get Started"
+  // even if they have an active session in testing.
 
   return (
     <>
@@ -27,45 +31,38 @@ export default function LandingPage() {
 
       <ThemeToggle />
 
-      {/* Brand */}
-      <div className="brand">
+      {/* Brand top-left */}
+      <Link className="brand" href="/">
         <div className="brand-logo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
             <path d="M6 12v5c3 3 9 3 12 0v-5" />
           </svg>
         </div>
-        <span className="brand-name">Career Assistance</span>
-      </div>
+        <span className="brand-name">CareerPath</span>
+      </Link>
 
       {/* Hero */}
       <div className="page-wrapper">
         <div className="landing-hero">
-          <h1 className="landing-title" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
-            <BlurText
-              component="span"
-              text="Your Career Assistance"
-              delay={50}
-              animateBy="words"
-              direction="top"
-            />
+          {/* Title */}
+          <h1 className="landing-title">
+            Accelerate Your<br />
+            Career Journey
           </h1>
 
-          <BlurText
-            text="Unlock your potential with intelligent resume analysis, AI-driven mock interviews, and personalized career roadmaps — all in one place."
-            delay={50}
-            animateBy="words"
-            direction="top"
-            className="landing-subtitle"
-          />
+          {/* Subtitle */}
+          <p className="landing-subtitle">
+            Practice mock interviews, analyze your resume against job descriptions,
+            and get instant AI feedback — all in one professional hub.
+          </p>
 
-          <button
-            className="btn-primary"
-            onClick={() => router.push('/signin')}
-            id="get-started-btn"
-          >
-            Get Started
-          </button>
+          {/* CTA Buttons */}
+          <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link href="/signin" className="btn-primary" id="get-started-btn">
+              Get Started
+            </Link>
+          </div>
         </div>
       </div>
     </>
