@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -6,6 +10,48 @@
 
 :root {
   --font: 'Inter', sans-serif;
+
+  /* === Tailwind token palette (RGB triplets) ===
+     These power the dashboard/interview pages and switch with [data-theme].
+     Default values here are DARK (to match the landing page default). */
+  --surface: 12 12 12;
+  --surface-bright: 18 18 18;
+  --surface-container-lowest: 10 10 10;
+  --surface-container-low: 18 18 18;
+  --surface-container: 24 24 24;
+  --surface-container-high: 32 32 32;
+  --surface-container-highest: 40 40 40;
+  --surface-dim: 8 8 8;
+  --surface-variant: 40 40 40;
+
+  --outline-variant: 60 60 60;
+  --outline: 140 140 140;
+
+  --primary: 255 255 255;
+  --on-primary: 0 0 0;
+  --primary-container: 35 35 35;
+  --on-primary-container: 200 200 200;
+  --primary-fixed: 255 255 255;
+  --on-primary-fixed-variant: 170 170 170;
+
+  --secondary: 163 163 163;
+  --on-secondary: 0 0 0;
+  --secondary-container: 45 45 45;
+  --on-secondary-container: 220 220 220;
+
+  --secondary-fixed: 208 225 251;
+  --on-secondary-fixed: 19 27 46;
+  --tertiary-fixed: 208 225 251;
+  --on-tertiary-fixed: 19 27 46;
+
+  --on-surface: 245 245 245;
+  --on-surface-variant: 180 180 180;
+
+  --error: 248 113 113;
+  --error-container: 147 0 10;
+  --on-error-container: 255 218 214;
+  --background: 10 10 10;
+  --on-background: 245 245 245;
 
   /* Dark theme */
   --bg: #0A0A0A;
@@ -18,7 +64,6 @@
   --text-muted: #737373;
   --accent: #FFFFFF;
   --accent-glow: rgba(255, 255, 255, 0.08);
-  --accent-2: #CCCCCC;
   --input-bg: rgba(255, 255, 255, 0.03);
   --input-border: rgba(255, 255, 255, 0.1);
   --input-focus: rgba(255, 255, 255, 0.4);
@@ -31,6 +76,46 @@
 }
 
 [data-theme="light"] {
+  /* Tailwind token palette (LIGHT) — matches the previous hard-coded Tailwind colors */
+  --surface: 247 249 251;
+  --surface-bright: 247 249 251;
+  --surface-container-lowest: 255 255 255;
+  --surface-container-low: 242 244 246;
+  --surface-container: 236 238 240;
+  --surface-container-high: 230 232 234;
+  --surface-container-highest: 224 227 229;
+  --surface-dim: 216 218 220;
+  --surface-variant: 224 227 229;
+
+  --outline-variant: 198 198 205;
+  --outline: 118 119 125;
+
+  --primary: 0 0 0;
+  --on-primary: 255 255 255;
+  --primary-container: 19 27 46;
+  --on-primary-container: 124 131 155;
+  --primary-fixed: 19 27 46;
+  --on-primary-fixed-variant: 63 70 92;
+
+  --secondary: 80 95 118;
+  --on-secondary: 255 255 255;
+  --secondary-container: 208 225 251;
+  --on-secondary-container: 84 100 122;
+
+  --secondary-fixed: 208 225 251;
+  --on-secondary-fixed: 19 27 46;
+  --tertiary-fixed: 208 225 251;
+  --on-tertiary-fixed: 19 27 46;
+
+  --on-surface: 25 28 30;
+  --on-surface-variant: 69 70 77;
+
+  --error: 186 26 26;
+  --error-container: 255 218 214;
+  --on-error-container: 147 0 10;
+  --background: 247 249 251;
+  --on-background: 25 28 30;
+
   --bg: #FFFFFF;
   --bg-card: rgba(0, 0, 0, 0.02);
   --bg-card-hover: rgba(0, 0, 0, 0.04);
@@ -41,7 +126,6 @@
   --text-muted: #A3A3A3;
   --accent: #000000;
   --accent-glow: rgba(0, 0, 0, 0.08);
-  --accent-2: #333333;
   --input-bg: rgba(0, 0, 0, 0.02);
   --input-border: rgba(0, 0, 0, 0.1);
   --input-focus: rgba(0, 0, 0, 0.4);
@@ -54,18 +138,16 @@
 }
 
 html, body {
-  height: 100%;
+  min-height: 100vh;
   font-family: var(--font);
-  background: var(--bg);
-  color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background 0.4s ease, color 0.4s ease;
 }
 
-/* === DOT FIELD CANVAS ===
-   The DotField component manages its own positioning (fixed, inset 0).
-   No additional CSS needed here. */
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+}
 
 /* === PAGE WRAPPER === */
 .page-wrapper {
@@ -136,7 +218,7 @@ html, body {
 .brand-logo svg {
   width: 20px;
   height: 20px;
-  color: white;
+  color: var(--btn-primary-text);
 }
 
 .brand-name {
@@ -153,35 +235,6 @@ html, body {
   padding: 24px;
 }
 
-.landing-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  background: var(--accent-glow);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 100px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--accent);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  margin-bottom: 32px;
-}
-
-.landing-badge-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--accent);
-  border-radius: 50%;
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.7); }
-}
-
 .landing-title {
   font-size: clamp(42px, 7vw, 72px);
   font-weight: 800;
@@ -190,8 +243,6 @@ html, body {
   margin-bottom: 24px;
   color: var(--text-primary);
 }
-
-
 
 .landing-subtitle {
   font-size: 18px;
@@ -230,8 +281,6 @@ html, body {
 .btn-primary:active {
   transform: translateY(0) scale(0.99);
 }
-
-
 
 /* === AUTH CARD === */
 .auth-wrapper {
@@ -281,7 +330,7 @@ html, body {
 .auth-card-icon svg {
   width: 26px;
   height: 26px;
-  color: white;
+  color: var(--btn-primary-text);
 }
 
 .auth-title {
@@ -325,7 +374,7 @@ html, body {
   transform: translateY(-1px);
 }
 
-.btn-google img, .btn-google svg {
+.btn-google svg {
   width: 20px;
   height: 20px;
 }
@@ -405,13 +454,18 @@ html, body {
   letter-spacing: -0.2px;
 }
 
-.btn-submit:hover {
+.btn-submit:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 12px 32px var(--btn-primary-shadow);
 }
 
-.btn-submit:active {
+.btn-submit:active:not(:disabled) {
   transform: translateY(0);
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .auth-footer {
@@ -467,10 +521,6 @@ html, body {
   transition: background 0.3s;
 }
 
-.pw-bar.weak { background: #F87171; }
-.pw-bar.medium { background: #FB923C; }
-.pw-bar.strong { background: #4ADE80; }
-
 /* Back button */
 .btn-back {
   display: inline-flex;
@@ -494,42 +544,4 @@ html, body {
 .btn-back svg {
   width: 16px;
   height: 16px;
-}
-
-/* Dashboard preview (post-auth) */
-.dashboard-wrapper {
-  text-align: center;
-  padding: 48px 24px;
-  max-width: 600px;
-}
-
-.dashboard-title {
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 12px;
-  letter-spacing: -0.5px;
-}
-
-.dashboard-subtitle {
-  font-size: 16px;
-  color: var(--text-secondary);
-  margin-bottom: 40px;
-}
-
-.btn-signout {
-  padding: 10px 24px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--text-secondary);
-  font-family: var(--font);
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-.btn-signout:hover {
-  border-color: var(--border-hover);
-  color: var(--text-primary);
 }

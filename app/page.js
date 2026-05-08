@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import DotField from '@/components/DotField'
+import { Show, SignInButton, SignUpButton } from '@clerk/nextjs'
 import ThemeToggle from '@/components/ThemeToggle'
 
 export default function LandingPage() {
@@ -59,9 +60,23 @@ export default function LandingPage() {
 
           {/* CTA Buttons */}
           <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/signin" className="btn-primary" id="get-started-btn">
-              Get Started
-            </Link>
+            <Show when="signed-out">
+              <SignInButton mode="modal" forceRedirectUrl="/dashboard">
+                <button className="btn-primary" id="get-started-btn">
+                  Sign In
+                </button>
+              </SignInButton>
+              <SignUpButton mode="modal" forceRedirectUrl="/dashboard">
+                <button className="btn-secondary" style={{ padding: '0.75rem 1.5rem', borderRadius: '0.5rem', border: '1px solid var(--outline)', color: 'var(--on-surface)', background: 'var(--surface-container-low)', fontWeight: 500 }}>
+                  Create Account
+                </button>
+              </SignUpButton>
+            </Show>
+            <Show when="signed-in">
+              <Link href="/dashboard" className="btn-primary" id="get-started-btn">
+                Go to Dashboard
+              </Link>
+            </Show>
           </div>
         </div>
       </div>

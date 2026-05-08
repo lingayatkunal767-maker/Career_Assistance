@@ -4,43 +4,68 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
+import { useUser, UserButton } from '@clerk/nextjs'
+import { supabase } from '@/utils/supabase/client'
 
 export default function InterviewCoachPage() {
   const router = useRouter()
-  const [user, setUser] = useState(null)
+  const { isLoaded, isSignedIn, user } = useUser()
   const [targetRole, setTargetRole] = useState('')
   const [targetCompany, setTargetCompany] = useState('')
   const [difficulty, setDifficulty] = useState('junior')
+  const [isStarting, setIsStarting] = useState(false)
 
   useEffect(() => {
-    const session = localStorage.getItem('ca-session')
-    if (!session) {
-      router.push('/signin')
+    if (isLoaded && !isSignedIn) {
+      router.push('/')
+    }
+  }, [isLoaded, isSignedIn, router])
+
+  const handleBeginSession = async () => {
+    if (!targetRole.trim()) {
+      alert("Please enter a Target Role.")
       return
     }
-    setUser(JSON.parse(session))
-  }, [router])
 
-  const handleBeginSession = () => {
-    const sessionData = {
-      targetRole,
-      targetCompany,
-      difficulty,
-      timestamp: new Date().toISOString()
+    setIsStarting(true)
+    
+    try {
+      // Call the Python FastAPI backend instead of direct Supabase insertion
+      const response = await fetch('http://localhost:8000/interview/start', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          clerk_id: user.id,
+          target_role: targetRole,
+          target_company: targetCompany,
+          difficulty: difficulty
+        }),
+      })
+      
+      if (!response.ok) {
+        throw new Error('Failed to start interview via Backend API')
+      }
+      
+      const data = await response.json()
+
+      alert(`Session created successfully! Session ID: ${data.session_id}\nQuestions generated: ${data.questions.length}`)
+      
+      // Optionally route to a new session page
+      // router.push(`/interview-coach/session/${data.session_id}`)
+    } catch (error) {
+      console.error('Error creating session:', error)
+      alert('Failed to connect to backend. Make sure the FastAPI server is running on port 8000!')
+    } finally {
+      setIsStarting(false)
     }
-    localStorage.setItem('ca-interview-session', JSON.stringify(sessionData))
-    alert('Interview session starting soon! This feature is coming in the next update.')
   }
 
-  const handleSignOut = () => {
-    localStorage.removeItem('ca-session')
-    router.push('/')
-  }
-
-  if (!user) return null
+  if (!isLoaded || !isSignedIn || !user) return null
 
   return (
-    <div className="bg-background text-on-surface min-h-screen flex flex-col lg:flex-row">
+    <div className="bg-background text-on-surface min-h-screen">
       <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-stack-md shadow-sm z-40 border-r border-outline-variant">
         <div className="flex flex-col gap-stack-sm mb-stack-md pt-4">
           <h1 className="text-headline-md font-headline-md font-black text-primary px-4">CareerPath</h1>
@@ -79,10 +104,6 @@ export default function InterviewCoachPage() {
             <span className="material-symbols-outlined">settings</span>
             Settings
           </button>
-          <button onClick={handleSignOut} className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 text-left w-full">
-            <span className="material-symbols-outlined">logout</span>
-            Logout
-          </button>
         </div>
       </nav>
 
@@ -95,16 +116,14 @@ export default function InterviewCoachPage() {
             <span className="absolute top-1 right-2 w-2 h-2 bg-error rounded-full"></span>
           </button>
           <ThemeToggle isInline={true} />
-          <button className="ml-1 focus:outline-none">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-outline-variant bg-primary text-on-primary text-xs font-bold">
-              ?
-            </span>
-          </button>
+          <div className="ml-1 flex items-center justify-center">
+            <UserButton afterSignOutUrl="/" />
+          </div>
         </div>
       </nav>
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 bg-pattern min-h-screen pb-24 lg:pb-8">
+      <main className="lg:ml-64 bg-pattern min-h-screen pb-24 lg:pb-8 flex flex-col">
         {/* Header Section */}
         <header className="bg-surface-container-lowest border-b border-outline-variant pt-16 pb-12 px-margin lg:px-12 relative overflow-hidden">
           {/* Top Actions for Desktop */}
@@ -114,11 +133,9 @@ export default function InterviewCoachPage() {
               <span className="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
             </button>
             <ThemeToggle isInline={true} />
-            <button className="focus:outline-none ml-2">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-outline-variant bg-primary text-on-primary text-xs font-bold">
-                {user?.name ? user.name[0].toUpperCase() : '?'}
-              </span>
-            </button>
+            <div className="ml-2 flex items-center justify-center">
+              <UserButton afterSignOutUrl="/" />
+            </div>
           </div>
 
           <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-secondary-container/30 to-transparent pointer-events-none"></div>
@@ -230,10 +247,20 @@ export default function InterviewCoachPage() {
 
               <button
                 onClick={handleBeginSession}
-                className="w-full bg-primary text-on-primary font-headline-md text-headline-md py-4 rounded-xl hover:opacity-90 transition-opacity flex justify-center items-center gap-2"
+                disabled={isStarting}
+                className="w-full bg-primary text-on-primary font-headline-md text-headline-md py-4 rounded-xl hover:opacity-90 transition-opacity flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <span className="material-symbols-outlined">play_arrow</span>
-                Begin Session
+                {isStarting ? (
+                  <>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
+                    Starting...
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined">play_arrow</span>
+                    Begin Session
+                  </>
+                )}
               </button>
             </section>
 

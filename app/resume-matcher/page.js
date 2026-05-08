@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
+import { useUser, UserButton } from '@clerk/nextjs'
 
 export default function ResumeMatcherPage() {
   const router = useRouter()
-  const [user, setUser] = useState(null)
+  const { isLoaded, isSignedIn, user } = useUser()
   
   // Feature states
   const [showResults, setShowResults] = useState(false)
@@ -16,20 +17,14 @@ export default function ResumeMatcherPage() {
   const [resumeFile, setResumeFile] = useState(null)
 
   useEffect(() => {
-    const session = localStorage.getItem('ca-session')
-    if (!session) {
-      router.push('/signin')
-      return
+    if (isLoaded && !isSignedIn) {
+      router.push('/')
     }
-    setUser(JSON.parse(session))
-  }, [router])
+  }, [isLoaded, isSignedIn, router])
 
-  const handleSignOut = () => {
-    localStorage.removeItem('ca-session')
-    router.push('/')
-  }
+  if (!isLoaded || !isSignedIn || !user) return null
 
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
     if (!resumeFile || !jobDescription.trim()) {
       alert("Please upload a resume and provide a job description.")
       return
@@ -37,11 +32,33 @@ export default function ResumeMatcherPage() {
     
     setIsAnalyzing(true)
     
-    // Simulate AI extraction and analysis process
-    setTimeout(() => {
+    try {
+      const formData = new FormData()
+      formData.append('clerk_id', user.id)
+      formData.append('job_description', jobDescription)
+      formData.append('file', resumeFile)
+
+      const response = await fetch('http://localhost:8000/resume/analyze', {
+        method: 'POST',
+        body: formData,
+      })
+      
+      if (!response.ok) {
+        throw new Error('Failed to analyze resume via Backend API')
+      }
+      
+      const data = await response.json()
+      
+      // Update the UI with real data here in the future
+      console.log('AI Analysis Result:', data)
+      
       setIsAnalyzing(false)
       setShowResults(true)
-    }, 2500)
+    } catch (error) {
+      console.error('Error analyzing resume:', error)
+      alert('Failed to connect to backend. Make sure the FastAPI server is running on port 8000!')
+      setIsAnalyzing(false)
+    }
   }
 
   const handleReset = () => {
@@ -49,8 +66,6 @@ export default function ResumeMatcherPage() {
     setResumeFile(null)
     setJobDescription('')
   }
-
-  if (!user) return null
 
   return (
     <div className="bg-background text-on-surface min-h-screen flex flex-col lg:flex-row font-body-md">
@@ -93,10 +108,6 @@ export default function ResumeMatcherPage() {
             <span className="material-symbols-outlined pb-[2px]">settings</span>
             Settings
           </button>
-          <button onClick={handleSignOut} className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 text-left w-full">
-            <span className="material-symbols-outlined pb-[2px]">logout</span>
-            Logout
-          </button>
         </div>
       </nav>
 
@@ -109,11 +120,9 @@ export default function ResumeMatcherPage() {
             <span className="absolute top-1 right-2 w-2 h-2 bg-error rounded-full"></span>
           </button>
           <ThemeToggle isInline={true} />
-          <button className="ml-1 focus:outline-none">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-outline-variant bg-primary text-on-primary text-xs font-bold">
-              {user?.name ? user.name[0].toUpperCase() : '?'}
-            </span>
-          </button>
+          <div className="ml-1 flex items-center justify-center">
+            <UserButton afterSignOutUrl="/" />
+          </div>
         </div>
       </nav>
 
@@ -145,11 +154,9 @@ export default function ResumeMatcherPage() {
             <span className="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
           </button>
           <ThemeToggle isInline={true} />
-          <button className="focus:outline-none ml-2">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-outline-variant bg-primary text-on-primary text-xs font-bold">
-              {user?.name ? user.name[0].toUpperCase() : '?'}
-            </span>
-          </button>
+          <div className="ml-2 flex items-center justify-center">
+            <UserButton afterSignOutUrl="/" />
+          </div>
         </div>
 
         <div className="max-w-container-max mx-auto px-margin pt-margin lg:pt-16">

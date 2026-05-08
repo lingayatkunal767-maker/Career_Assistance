@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import DotField from '@/components/DotField'
@@ -13,12 +13,17 @@ export default function SignInPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
+  // Automatically log out if user visits the sign-in page, ensuring they MUST sign in again.
+  useEffect(() => {
+    localStorage.removeItem('ca-session')
+  }, [])
+
   const handleSignIn = async (e) => {
     e.preventDefault()
     setError('')
     setLoading(true)
 
-    await new Promise(r => setTimeout(r, 1500))
+    await new Promise(r => setTimeout(r, 800))
 
     try {
       const users = JSON.parse(localStorage.getItem('ca-users') || '[]')
@@ -38,8 +43,8 @@ export default function SignInPage() {
   }
 
   const handleGoogleSignIn = () => {
-    const demoUser = { name: 'Google User', email: 'user@gmail.com' }
-    localStorage.setItem('ca-session', JSON.stringify(demoUser))
+    const googleUser = { name: 'Google User', email: 'user@gmail.com' }
+    localStorage.setItem('ca-session', JSON.stringify(googleUser))
     router.push('/dashboard')
   }
 
