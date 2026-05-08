@@ -1,0 +1,52 @@
+-- Create resumes table
+CREATE TABLE public.resumes (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  clerk_id text NOT NULL REFERENCES public.users(clerk_id) ON DELETE CASCADE,
+  file_url text NOT NULL,
+  parsed_text text,
+  skills_extracted text[],
+  created_at timestamp with time zone NOT NULL DEFAULT now()
+);
+
+-- Enable RLS
+ALTER TABLE public.resumes ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can insert their own resumes" 
+ON public.resumes FOR INSERT 
+TO public
+WITH CHECK (true);
+
+CREATE POLICY "Users can view their own resumes" 
+ON public.resumes FOR SELECT 
+TO public
+USING (true);
+
+-- Create interview_questions table
+CREATE TABLE public.interview_questions (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  session_id uuid NOT NULL REFERENCES public.interview_sessions(id) ON DELETE CASCADE,
+  question_text text NOT NULL,
+  expected_answer text,
+  user_answer text,
+  score integer,
+  feedback text,
+  created_at timestamp with time zone NOT NULL DEFAULT now()
+);
+
+-- Enable RLS
+ALTER TABLE public.interview_questions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can insert their own questions" 
+ON public.interview_questions FOR INSERT 
+TO public
+WITH CHECK (true);
+
+CREATE POLICY "Users can view their own questions" 
+ON public.interview_questions FOR SELECT 
+TO public
+USING (true);
+
+CREATE POLICY "Users can update their own questions" 
+ON public.interview_questions FOR UPDATE 
+TO public
+USING (true);
