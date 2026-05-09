@@ -69,7 +69,7 @@ async def stt_endpoint(
         if not audio_bytes:
             raise HTTPException(status_code=400, detail="Empty audio file")
 
-        transcript = speech_to_text(audio_bytes, language_code=language_code)
+        transcript = speech_to_text(audio_bytes, language_code=language_code, filename=audio.filename or "")
         return {"transcript": transcript, "language_code": language_code}
     except HTTPException:
         raise
