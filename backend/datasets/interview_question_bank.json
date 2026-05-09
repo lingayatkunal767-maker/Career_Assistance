@@ -1,0 +1,1902 @@
+[
+	{
+		"id": 1,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Statistics",
+		"question": "What is probability?",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Medium",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 2,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "HTML",
+		"question": "Difference between div and span?",
+		"answer": "HTML structures web content using tags.",
+		"difficulty": "Easy",
+		"keywords": [
+			"html"
+		],
+		"jd_tags": [
+			"html",
+			"frontend developer"
+		],
+		"skills": [
+			"HTML"
+		]
+	},
+	{
+		"id": 3,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "Python",
+		"question": "What is list comprehension?",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Hard",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 4,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Python",
+		"question": "What is list comprehension?",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Medium",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 5,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Statistics",
+		"question": "What is probability?",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Easy",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 6,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Statistics",
+		"question": "Explain variance",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Easy",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 7,
+		"role": "Backend Developer",
+		"level": "Advanced",
+		"topic": "DBMS",
+		"question": "Explain ACID properties",
+		"answer": "Normalization reduces redundancy and improves data integrity.",
+		"difficulty": "Hard",
+		"keywords": [
+			"dbms"
+		],
+		"jd_tags": [
+			"dbms",
+			"backend developer"
+		],
+		"skills": [
+			"DBMS"
+		]
+	},
+	{
+		"id": 8,
+		"role": "Backend Developer",
+		"level": "Advanced",
+		"topic": "DBMS",
+		"question": "Explain ACID properties",
+		"answer": "Normalization reduces redundancy and improves data integrity.",
+		"difficulty": "Hard",
+		"keywords": [
+			"dbms"
+		],
+		"jd_tags": [
+			"dbms",
+			"backend developer"
+		],
+		"skills": [
+			"DBMS"
+		]
+	},
+	{
+		"id": 9,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "DBMS",
+		"question": "What is normalization?",
+		"answer": "Normalization reduces redundancy and improves data integrity.",
+		"difficulty": "Easy",
+		"keywords": [
+			"dbms"
+		],
+		"jd_tags": [
+			"dbms",
+			"backend developer"
+		],
+		"skills": [
+			"DBMS"
+		]
+	},
+	{
+		"id": 10,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "API",
+		"question": "Explain REST principles",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Easy",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 11,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Data Analysis",
+		"question": "What is data cleaning?",
+		"answer": "Data analysis extracts insights from data.",
+		"difficulty": "Medium",
+		"keywords": [
+			"data analysis"
+		],
+		"jd_tags": [
+			"data analysis",
+			"data scientist"
+		],
+		"skills": [
+			"Data Analysis"
+		]
+	},
+	{
+		"id": 12,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "ML",
+		"question": "What is overfitting?",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Medium",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 13,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Python",
+		"question": "Explain decorators",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Easy",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 14,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "React",
+		"question": "Explain lifecycle methods",
+		"answer": "React is a library for building UI using components.",
+		"difficulty": "Medium",
+		"keywords": [
+			"react"
+		],
+		"jd_tags": [
+			"react",
+			"frontend developer"
+		],
+		"skills": [
+			"React"
+		]
+	},
+	{
+		"id": 15,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "React",
+		"question": "Explain lifecycle methods",
+		"answer": "React is a library for building UI using components.",
+		"difficulty": "Easy",
+		"keywords": [
+			"react"
+		],
+		"jd_tags": [
+			"react",
+			"frontend developer"
+		],
+		"skills": [
+			"React"
+		]
+	},
+	{
+		"id": 16,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "CSS",
+		"question": "What is flexbox?",
+		"answer": "CSS styles and layouts web pages.",
+		"difficulty": "Easy",
+		"keywords": [
+			"css"
+		],
+		"jd_tags": [
+			"css",
+			"frontend developer"
+		],
+		"skills": [
+			"CSS"
+		]
+	},
+	{
+		"id": 17,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "API",
+		"question": "Difference between REST and SOAP?",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Easy",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 18,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "System Design",
+		"question": "Explain load balancing",
+		"answer": "Use load balancing, caching, and microservices.",
+		"difficulty": "Easy",
+		"keywords": [
+			"system design"
+		],
+		"jd_tags": [
+			"system design",
+			"backend developer"
+		],
+		"skills": [
+			"System Design"
+		]
+	},
+	{
+		"id": 19,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "ML",
+		"question": "What is regression?",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Hard",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 20,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "HTML",
+		"question": "What is HTML5?",
+		"answer": "HTML structures web content using tags.",
+		"difficulty": "Medium",
+		"keywords": [
+			"html"
+		],
+		"jd_tags": [
+			"html",
+			"frontend developer"
+		],
+		"skills": [
+			"HTML"
+		]
+	},
+	{
+		"id": 21,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "HTML",
+		"question": "What is semantic HTML?",
+		"answer": "HTML structures web content using tags.",
+		"difficulty": "Hard",
+		"keywords": [
+			"html"
+		],
+		"jd_tags": [
+			"html",
+			"frontend developer"
+		],
+		"skills": [
+			"HTML"
+		]
+	},
+	{
+		"id": 22,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "JavaScript",
+		"question": "What is closure?",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Hard",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 23,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "HTML",
+		"question": "What is semantic HTML?",
+		"answer": "HTML structures web content using tags.",
+		"difficulty": "Easy",
+		"keywords": [
+			"html"
+		],
+		"jd_tags": [
+			"html",
+			"frontend developer"
+		],
+		"skills": [
+			"HTML"
+		]
+	},
+	{
+		"id": 24,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Data Analysis",
+		"question": "What is data cleaning?",
+		"answer": "Data analysis extracts insights from data.",
+		"difficulty": "Medium",
+		"keywords": [
+			"data analysis"
+		],
+		"jd_tags": [
+			"data analysis",
+			"data scientist"
+		],
+		"skills": [
+			"Data Analysis"
+		]
+	},
+	{
+		"id": 25,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "JavaScript",
+		"question": "Explain promises",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Medium",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 26,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Statistics",
+		"question": "What is probability?",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Easy",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 27,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "HTML",
+		"question": "Difference between div and span?",
+		"answer": "HTML structures web content using tags.",
+		"difficulty": "Easy",
+		"keywords": [
+			"html"
+		],
+		"jd_tags": [
+			"html",
+			"frontend developer"
+		],
+		"skills": [
+			"HTML"
+		]
+	},
+	{
+		"id": 28,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Python",
+		"question": "What is list comprehension?",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Easy",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 29,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "ML",
+		"question": "Explain supervised learning",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Hard",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 30,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "DBMS",
+		"question": "What is normalization?",
+		"answer": "Normalization reduces redundancy and improves data integrity.",
+		"difficulty": "Easy",
+		"keywords": [
+			"dbms"
+		],
+		"jd_tags": [
+			"dbms",
+			"backend developer"
+		],
+		"skills": [
+			"DBMS"
+		]
+	},
+	{
+		"id": 31,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "JavaScript",
+		"question": "Explain promises",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Hard",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 32,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Data Analysis",
+		"question": "Explain EDA",
+		"answer": "Data analysis extracts insights from data.",
+		"difficulty": "Easy",
+		"keywords": [
+			"data analysis"
+		],
+		"jd_tags": [
+			"data analysis",
+			"data scientist"
+		],
+		"skills": [
+			"Data Analysis"
+		]
+	},
+	{
+		"id": 33,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "DBMS",
+		"question": "What is indexing?",
+		"answer": "Normalization reduces redundancy and improves data integrity.",
+		"difficulty": "Easy",
+		"keywords": [
+			"dbms"
+		],
+		"jd_tags": [
+			"dbms",
+			"backend developer"
+		],
+		"skills": [
+			"DBMS"
+		]
+	},
+	{
+		"id": 34,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "JavaScript",
+		"question": "What is closure?",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Medium",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 35,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "Statistics",
+		"question": "What is probability?",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Hard",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 36,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "Data Analysis",
+		"question": "Explain EDA",
+		"answer": "Data analysis extracts insights from data.",
+		"difficulty": "Hard",
+		"keywords": [
+			"data analysis"
+		],
+		"jd_tags": [
+			"data analysis",
+			"data scientist"
+		],
+		"skills": [
+			"Data Analysis"
+		]
+	},
+	{
+		"id": 37,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "Statistics",
+		"question": "What is probability?",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Hard",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 38,
+		"role": "Backend Developer",
+		"level": "Intermediate",
+		"topic": "DBMS",
+		"question": "What is normalization?",
+		"answer": "Normalization reduces redundancy and improves data integrity.",
+		"difficulty": "Medium",
+		"keywords": [
+			"dbms"
+		],
+		"jd_tags": [
+			"dbms",
+			"backend developer"
+		],
+		"skills": [
+			"DBMS"
+		]
+	},
+	{
+		"id": 39,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Python",
+		"question": "Explain decorators",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Easy",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 40,
+		"role": "Backend Developer",
+		"level": "Intermediate",
+		"topic": "Authentication",
+		"question": "What is JWT?",
+		"answer": "Authentication verifies user identity using tokens or sessions.",
+		"difficulty": "Medium",
+		"keywords": [
+			"authentication"
+		],
+		"jd_tags": [
+			"authentication",
+			"backend developer"
+		],
+		"skills": [
+			"Authentication"
+		]
+	},
+	{
+		"id": 41,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "DBMS",
+		"question": "Explain ACID properties",
+		"answer": "Normalization reduces redundancy and improves data integrity.",
+		"difficulty": "Easy",
+		"keywords": [
+			"dbms"
+		],
+		"jd_tags": [
+			"dbms",
+			"backend developer"
+		],
+		"skills": [
+			"DBMS"
+		]
+	},
+	{
+		"id": 42,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "ML",
+		"question": "What is overfitting?",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Medium",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 43,
+		"role": "Backend Developer",
+		"level": "Intermediate",
+		"topic": "API",
+		"question": "What is REST API?",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Medium",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 44,
+		"role": "Backend Developer",
+		"level": "Intermediate",
+		"topic": "System Design",
+		"question": "Design a scalable system",
+		"answer": "Use load balancing, caching, and microservices.",
+		"difficulty": "Medium",
+		"keywords": [
+			"system design"
+		],
+		"jd_tags": [
+			"system design",
+			"backend developer"
+		],
+		"skills": [
+			"System Design"
+		]
+	},
+	{
+		"id": 45,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "Authentication",
+		"question": "What is session management?",
+		"answer": "Authentication verifies user identity using tokens or sessions.",
+		"difficulty": "Easy",
+		"keywords": [
+			"authentication"
+		],
+		"jd_tags": [
+			"authentication",
+			"backend developer"
+		],
+		"skills": [
+			"Authentication"
+		]
+	},
+	{
+		"id": 46,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "ML",
+		"question": "What is regression?",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Easy",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 47,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Python",
+		"question": "What is lambda function?",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Easy",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 48,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "Statistics",
+		"question": "What is mean and median?",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Hard",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 49,
+		"role": "Backend Developer",
+		"level": "Advanced",
+		"topic": "Authentication",
+		"question": "Explain OAuth",
+		"answer": "Authentication verifies user identity using tokens or sessions.",
+		"difficulty": "Hard",
+		"keywords": [
+			"authentication"
+		],
+		"jd_tags": [
+			"authentication",
+			"backend developer"
+		],
+		"skills": [
+			"Authentication"
+		]
+	},
+	{
+		"id": 50,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "ML",
+		"question": "What is overfitting?",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Hard",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 51,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Statistics",
+		"question": "What is mean and median?",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Easy",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 52,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "ML",
+		"question": "Explain supervised learning",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Medium",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 53,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "Python",
+		"question": "Explain decorators",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Hard",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 54,
+		"role": "Backend Developer",
+		"level": "Advanced",
+		"topic": "API",
+		"question": "Difference between REST and SOAP?",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Hard",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 55,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "CSS",
+		"question": "What is flexbox?",
+		"answer": "CSS styles and layouts web pages.",
+		"difficulty": "Hard",
+		"keywords": [
+			"css"
+		],
+		"jd_tags": [
+			"css",
+			"frontend developer"
+		],
+		"skills": [
+			"CSS"
+		]
+	},
+	{
+		"id": 56,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "JavaScript",
+		"question": "What is async/await?",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Easy",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 57,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "ML",
+		"question": "What is overfitting?",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Hard",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 58,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Data Analysis",
+		"question": "Explain EDA",
+		"answer": "Data analysis extracts insights from data.",
+		"difficulty": "Medium",
+		"keywords": [
+			"data analysis"
+		],
+		"jd_tags": [
+			"data analysis",
+			"data scientist"
+		],
+		"skills": [
+			"Data Analysis"
+		]
+	},
+	{
+		"id": 59,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "ML",
+		"question": "What is overfitting?",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Easy",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 60,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "DBMS",
+		"question": "Explain ACID properties",
+		"answer": "Normalization reduces redundancy and improves data integrity.",
+		"difficulty": "Easy",
+		"keywords": [
+			"dbms"
+		],
+		"jd_tags": [
+			"dbms",
+			"backend developer"
+		],
+		"skills": [
+			"DBMS"
+		]
+	},
+	{
+		"id": 61,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "Authentication",
+		"question": "What is JWT?",
+		"answer": "Authentication verifies user identity using tokens or sessions.",
+		"difficulty": "Easy",
+		"keywords": [
+			"authentication"
+		],
+		"jd_tags": [
+			"authentication",
+			"backend developer"
+		],
+		"skills": [
+			"Authentication"
+		]
+	},
+	{
+		"id": 62,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "JavaScript",
+		"question": "What is async/await?",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Hard",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 63,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "HTML",
+		"question": "Difference between div and span?",
+		"answer": "HTML structures web content using tags.",
+		"difficulty": "Hard",
+		"keywords": [
+			"html"
+		],
+		"jd_tags": [
+			"html",
+			"frontend developer"
+		],
+		"skills": [
+			"HTML"
+		]
+	},
+	{
+		"id": 64,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "Python",
+		"question": "Explain decorators",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Hard",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 65,
+		"role": "Backend Developer",
+		"level": "Intermediate",
+		"topic": "System Design",
+		"question": "Explain load balancing",
+		"answer": "Use load balancing, caching, and microservices.",
+		"difficulty": "Medium",
+		"keywords": [
+			"system design"
+		],
+		"jd_tags": [
+			"system design",
+			"backend developer"
+		],
+		"skills": [
+			"System Design"
+		]
+	},
+	{
+		"id": 66,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "React",
+		"question": "Explain lifecycle methods",
+		"answer": "React is a library for building UI using components.",
+		"difficulty": "Hard",
+		"keywords": [
+			"react"
+		],
+		"jd_tags": [
+			"react",
+			"frontend developer"
+		],
+		"skills": [
+			"React"
+		]
+	},
+	{
+		"id": 67,
+		"role": "Backend Developer",
+		"level": "Advanced",
+		"topic": "Authentication",
+		"question": "What is JWT?",
+		"answer": "Authentication verifies user identity using tokens or sessions.",
+		"difficulty": "Hard",
+		"keywords": [
+			"authentication"
+		],
+		"jd_tags": [
+			"authentication",
+			"backend developer"
+		],
+		"skills": [
+			"Authentication"
+		]
+	},
+	{
+		"id": 68,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "React",
+		"question": "Explain lifecycle methods",
+		"answer": "React is a library for building UI using components.",
+		"difficulty": "Medium",
+		"keywords": [
+			"react"
+		],
+		"jd_tags": [
+			"react",
+			"frontend developer"
+		],
+		"skills": [
+			"React"
+		]
+	},
+	{
+		"id": 69,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "API",
+		"question": "Difference between REST and SOAP?",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Easy",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 70,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Python",
+		"question": "What is lambda function?",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Easy",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 71,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "System Design",
+		"question": "Design a scalable system",
+		"answer": "Use load balancing, caching, and microservices.",
+		"difficulty": "Easy",
+		"keywords": [
+			"system design"
+		],
+		"jd_tags": [
+			"system design",
+			"backend developer"
+		],
+		"skills": [
+			"System Design"
+		]
+	},
+	{
+		"id": 72,
+		"role": "Backend Developer",
+		"level": "Advanced",
+		"topic": "API",
+		"question": "What is REST API?",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Hard",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 73,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "React",
+		"question": "What is useState?",
+		"answer": "React is a library for building UI using components.",
+		"difficulty": "Hard",
+		"keywords": [
+			"react"
+		],
+		"jd_tags": [
+			"react",
+			"frontend developer"
+		],
+		"skills": [
+			"React"
+		]
+	},
+	{
+		"id": 74,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "HTML",
+		"question": "What is semantic HTML?",
+		"answer": "HTML structures web content using tags.",
+		"difficulty": "Easy",
+		"keywords": [
+			"html"
+		],
+		"jd_tags": [
+			"html",
+			"frontend developer"
+		],
+		"skills": [
+			"HTML"
+		]
+	},
+	{
+		"id": 75,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "JavaScript",
+		"question": "What is closure?",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Medium",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 76,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "System Design",
+		"question": "Design a scalable system",
+		"answer": "Use load balancing, caching, and microservices.",
+		"difficulty": "Easy",
+		"keywords": [
+			"system design"
+		],
+		"jd_tags": [
+			"system design",
+			"backend developer"
+		],
+		"skills": [
+			"System Design"
+		]
+	},
+	{
+		"id": 77,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "API",
+		"question": "What is REST API?",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Easy",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 78,
+		"role": "Data Scientist",
+		"level": "Fresher",
+		"topic": "Python",
+		"question": "What is list comprehension?",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Easy",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 79,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "CSS",
+		"question": "What is flexbox?",
+		"answer": "CSS styles and layouts web pages.",
+		"difficulty": "Medium",
+		"keywords": [
+			"css"
+		],
+		"jd_tags": [
+			"css",
+			"frontend developer"
+		],
+		"skills": [
+			"CSS"
+		]
+	},
+	{
+		"id": 80,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Python",
+		"question": "What is lambda function?",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Medium",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 81,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Data Analysis",
+		"question": "What is data cleaning?",
+		"answer": "Data analysis extracts insights from data.",
+		"difficulty": "Medium",
+		"keywords": [
+			"data analysis"
+		],
+		"jd_tags": [
+			"data analysis",
+			"data scientist"
+		],
+		"skills": [
+			"Data Analysis"
+		]
+	},
+	{
+		"id": 82,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "React",
+		"question": "What is useState?",
+		"answer": "React is a library for building UI using components.",
+		"difficulty": "Medium",
+		"keywords": [
+			"react"
+		],
+		"jd_tags": [
+			"react",
+			"frontend developer"
+		],
+		"skills": [
+			"React"
+		]
+	},
+	{
+		"id": 83,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Statistics",
+		"question": "What is mean and median?",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Medium",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 84,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Statistics",
+		"question": "What is mean and median?",
+		"answer": "Statistics involves data collection and analysis.",
+		"difficulty": "Medium",
+		"keywords": [
+			"statistics"
+		],
+		"jd_tags": [
+			"statistics",
+			"data scientist"
+		],
+		"skills": [
+			"Statistics"
+		]
+	},
+	{
+		"id": 85,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "JavaScript",
+		"question": "What is async/await?",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Hard",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 86,
+		"role": "Backend Developer",
+		"level": "Advanced",
+		"topic": "API",
+		"question": "Difference between REST and SOAP?",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Hard",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 87,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "JavaScript",
+		"question": "What is closure?",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Medium",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 88,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "HTML",
+		"question": "Difference between div and span?",
+		"answer": "HTML structures web content using tags.",
+		"difficulty": "Hard",
+		"keywords": [
+			"html"
+		],
+		"jd_tags": [
+			"html",
+			"frontend developer"
+		],
+		"skills": [
+			"HTML"
+		]
+	},
+	{
+		"id": 89,
+		"role": "Backend Developer",
+		"level": "Advanced",
+		"topic": "API",
+		"question": "What is REST API?",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Hard",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 90,
+		"role": "Frontend Developer",
+		"level": "Intermediate",
+		"topic": "CSS",
+		"question": "Explain box model",
+		"answer": "CSS styles and layouts web pages.",
+		"difficulty": "Medium",
+		"keywords": [
+			"css"
+		],
+		"jd_tags": [
+			"css",
+			"frontend developer"
+		],
+		"skills": [
+			"CSS"
+		]
+	},
+	{
+		"id": 91,
+		"role": "Data Scientist",
+		"level": "Intermediate",
+		"topic": "Python",
+		"question": "Explain decorators",
+		"answer": "Python is a versatile programming language.",
+		"difficulty": "Medium",
+		"keywords": [
+			"python"
+		],
+		"jd_tags": [
+			"python",
+			"data scientist"
+		],
+		"skills": [
+			"Python"
+		]
+	},
+	{
+		"id": 92,
+		"role": "Backend Developer",
+		"level": "Intermediate",
+		"topic": "Authentication",
+		"question": "What is session management?",
+		"answer": "Authentication verifies user identity using tokens or sessions.",
+		"difficulty": "Medium",
+		"keywords": [
+			"authentication"
+		],
+		"jd_tags": [
+			"authentication",
+			"backend developer"
+		],
+		"skills": [
+			"Authentication"
+		]
+	},
+	{
+		"id": 93,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "CSS",
+		"question": "Explain box model",
+		"answer": "CSS styles and layouts web pages.",
+		"difficulty": "Easy",
+		"keywords": [
+			"css"
+		],
+		"jd_tags": [
+			"css",
+			"frontend developer"
+		],
+		"skills": [
+			"CSS"
+		]
+	},
+	{
+		"id": 94,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "System Design",
+		"question": "Explain load balancing",
+		"answer": "Use load balancing, caching, and microservices.",
+		"difficulty": "Easy",
+		"keywords": [
+			"system design"
+		],
+		"jd_tags": [
+			"system design",
+			"backend developer"
+		],
+		"skills": [
+			"System Design"
+		]
+	},
+	{
+		"id": 95,
+		"role": "Backend Developer",
+		"level": "Advanced",
+		"topic": "API",
+		"question": "What is REST API?",
+		"answer": "REST API is an architectural style using HTTP methods.",
+		"difficulty": "Hard",
+		"keywords": [
+			"api"
+		],
+		"jd_tags": [
+			"api",
+			"backend developer"
+		],
+		"skills": [
+			"API"
+		]
+	},
+	{
+		"id": 96,
+		"role": "Frontend Developer",
+		"level": "Advanced",
+		"topic": "JavaScript",
+		"question": "What is closure?",
+		"answer": "JavaScript adds dynamic behavior to web pages.",
+		"difficulty": "Hard",
+		"keywords": [
+			"javascript"
+		],
+		"jd_tags": [
+			"javascript",
+			"frontend developer"
+		],
+		"skills": [
+			"JavaScript"
+		]
+	},
+	{
+		"id": 97,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "React",
+		"question": "Explain lifecycle methods",
+		"answer": "React is a library for building UI using components.",
+		"difficulty": "Easy",
+		"keywords": [
+			"react"
+		],
+		"jd_tags": [
+			"react",
+			"frontend developer"
+		],
+		"skills": [
+			"React"
+		]
+	},
+	{
+		"id": 98,
+		"role": "Backend Developer",
+		"level": "Fresher",
+		"topic": "System Design",
+		"question": "Explain load balancing",
+		"answer": "Use load balancing, caching, and microservices.",
+		"difficulty": "Easy",
+		"keywords": [
+			"system design"
+		],
+		"jd_tags": [
+			"system design",
+			"backend developer"
+		],
+		"skills": [
+			"System Design"
+		]
+	},
+	{
+		"id": 99,
+		"role": "Data Scientist",
+		"level": "Advanced",
+		"topic": "ML",
+		"question": "What is overfitting?",
+		"answer": "Machine Learning enables systems to learn from data.",
+		"difficulty": "Hard",
+		"keywords": [
+			"ml"
+		],
+		"jd_tags": [
+			"ml",
+			"data scientist"
+		],
+		"skills": [
+			"ML"
+		]
+	},
+	{
+		"id": 100,
+		"role": "Frontend Developer",
+		"level": "Fresher",
+		"topic": "CSS",
+		"question": "What is flexbox?",
+		"answer": "CSS styles and layouts web pages.",
+		"difficulty": "Easy",
+		"keywords": [
+			"css"
+		],
+		"jd_tags": [
+			"css",
+			"frontend developer"
+		],
+		"skills": [
+			"CSS"
+		]
+	}
+]

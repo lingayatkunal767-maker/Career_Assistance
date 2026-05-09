@@ -1,9 +1,8 @@
 fastapi
 uvicorn
-openai
+google-generativeai
 python-multipart
 PyPDF2
-gtts
 supabase
 python-dotenv
-scikit-learn
+sarvamai

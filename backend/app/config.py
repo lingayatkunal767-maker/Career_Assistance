@@ -4,9 +4,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Settings:
-    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
     SUPABASE_URL = os.getenv("SUPABASE_URL")
     SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-    CORS_ORIGINS = ["*"] # Adjust in production
+    SARVAM_API_KEY = os.getenv("SARVAM_API_KEY")
+    CORS_ORIGINS = ["*"]
 
 settings = Settings()
