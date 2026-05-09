@@ -2,12 +2,14 @@
 
 import { useEffect, useState, useRef, useCallback, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useUser } from '@clerk/nextjs'
+import Link from 'next/link'
+import ThemeToggle from '@/components/ThemeToggle'
+import { useUser, UserButton } from '@clerk/nextjs'
 
 const BACKEND = 'http://127.0.0.1:8000'
 
-// ── Sarvam TTS: fetch WAV from backend, play it ────────────────────────────
-async function speakWithSarvam(text, onEnd) {
+// TTS: fetch WAV from backend, play it
+async function speakWithVoice(text, onEnd) {
   try {
     const res = await fetch(`${BACKEND}/sarvam/tts`, {
       method: 'POST',
@@ -25,24 +27,27 @@ async function speakWithSarvam(text, onEnd) {
     audio.play()
     return audio
   } catch (e) {
-    console.error('Sarvam TTS error:', e)
+    console.error('TTS error:', e)
     onEnd?.()
     return null
   }
 }
 
-// ── Sarvam STT: send recorded blob to backend ─────────────────────────────
-async function transcribeWithSarvam(audioBlob) {
+// STT: send recorded blob to backend
+async function transcribeWithVoice(audioBlob) {
   const form = new FormData()
   form.append('audio', audioBlob, 'recording.webm')
   form.append('language_code', 'en-IN')
   const res = await fetch(`${BACKEND}/sarvam/stt`, { method: 'POST', body: form })
-  if (!res.ok) throw new Error('STT failed')
-  const data = await res.json()
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '')
+    console.warn('STT request failed', detail)
+    return '__stt_error__'
+  }
+  const data = await res.json().catch(() => ({}))
   return data.transcript || ''
 }
 
-// ── Main component ─────────────────────────────────────────────────────────
 function VoiceSessionInner() {
   const router = useRouter()
   const params = useSearchParams()
@@ -52,6 +57,7 @@ function VoiceSessionInner() {
   const role       = params.get('role') || 'Software Engineer'
   const difficulty = params.get('difficulty') || 'junior'
   const rawQ       = params.get('questions')
+  const resumeUsed = params.get('resume') === '1'
 
   const [questions,   setQuestions]   = useState([])
   const [idx,         setIdx]         = useState(0)
@@ -97,11 +103,11 @@ function VoiceSessionInner() {
     setFeedback(null)
     const q = questions[idx]
     const text = idx === 0
-      ? `Welcome to your ${difficulty} level ${role} interview. Question 1. ${q.question}`
-      : `Question ${idx + 1}. ${q.question}`
+      ? `Hello, thanks for joining today. We will start with introductions. ${q.question}`
+      : `Next question. ${q.question}`
 
     setIsPlaying(true)
-    speakWithSarvam(text, () => {
+    speakWithVoice(text, () => {
       setIsPlaying(false)
       setPhase('recording')
     }).then(a => { audioRef.current = a })
@@ -114,7 +120,6 @@ function VoiceSessionInner() {
     return () => { stopViz() }
   }, [phase])
 
-  // ── Recording ─────────────────────────────────────────────────────────────
   async function startRecording() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -140,7 +145,6 @@ function VoiceSessionInner() {
     })
   }
 
-  // ── Audio Visualizer ─────────────────────────────────────────────────────
   async function startViz() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -176,7 +180,6 @@ function VoiceSessionInner() {
     setAudioLevel(0)
   }
 
-  // ── Submit answer ─────────────────────────────────────────────────────────
   const handleSubmit = useCallback(async () => {
     setPhase('processing')
     audioRef.current?.pause()
@@ -185,11 +188,14 @@ function VoiceSessionInner() {
     const currentQ = questions[idx]
     let userAnswer = '(No answer recorded)'
 
-    // STT via Sarvam
+    // STT
     if (blob && blob.size > 1000) {
       try {
         setTranscript('Transcribing...')
-        userAnswer = await transcribeWithSarvam(blob)
+        userAnswer = await transcribeWithVoice(blob)
+        if (userAnswer === '__stt_error__') {
+          userAnswer = '(Transcription unavailable)'
+        }
         setTranscript(userAnswer || '(No speech detected)')
       } catch (e) {
         console.error('STT error:', e)
@@ -235,7 +241,7 @@ function VoiceSessionInner() {
     const fbText = `${verdict} Score: ${entry.score} out of 10. ${(entry.feedback || '').slice(0, 150)}`
     const isLast = idx >= questions.length - 1
     setIsPlaying(true)
-    speakWithSarvam(fbText, () => {
+    speakWithVoice(fbText, () => {
       setIsPlaying(false)
       if (isLast) { setPhase('done') }
       else { setIdx(i => i + 1); setPhase('speaking') }
@@ -251,13 +257,14 @@ function VoiceSessionInner() {
     else { setIdx(i => i + 1); setPhase('speaking') }
   }, [idx, questions])
 
-  // ─────────────────────────────────────────────────────────────────────────
   if (!isLoaded || !isSignedIn) return null
   if (error) return (
-    <div className="min-h-screen bg-[#0a0a12] flex flex-col items-center justify-center p-8 text-center">
-      <p className="text-5xl mb-4">⚠️</p>
-      <p className="text-red-400 text-lg mb-6">{error}</p>
-      <button onClick={() => router.push('/interview-coach')} className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition">← Back</button>
+    <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-8 text-center">
+      <div className="w-14 h-14 rounded-full bg-surface-container-high flex items-center justify-center text-secondary mb-4">
+        <span className="material-symbols-outlined text-[28px]">error</span>
+      </div>
+      <p className="text-primary text-lg mb-6">{error}</p>
+      <button onClick={() => router.push('/interview-coach')} className="px-6 py-3 bg-primary text-on-primary rounded-xl hover:opacity-90 transition">Back to Interview Coach</button>
     </div>
   )
 
@@ -268,191 +275,393 @@ function VoiceSessionInner() {
   const wrongCount = answers.length - correctCount
   const scoreColor = avgScore >= 70 ? '#4ade80' : avgScore >= 40 ? '#facc15' : '#f87171'
 
-  // ── DONE SCREEN ──────────────────────────────────────────────────────────
+  // DONE SCREEN
   if (phase === 'done') return (
-    <div className="min-h-screen bg-[#0a0a12] text-white flex flex-col items-center justify-center p-6" style={{ fontFamily: "'Inter',sans-serif" }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');`}</style>
-      <div className="w-full max-w-2xl">
-        <div className="text-center mb-8">
-          <div className="text-6xl mb-3">🎉</div>
-          <h1 className="text-3xl font-extrabold mb-1">Interview Complete!</h1>
-          <p className="text-gray-400">{role} · {difficulty} · {questions.length} questions</p>
+    <div className="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex">
+      <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-stack-md shadow-sm z-40 border-r border-outline-variant">
+        <div className="flex items-center gap-base mb-stack-md pt-2">
+          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>work</span>
+          <div>
+            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">CareerPath</h1>
+            <p className="font-label-sm text-label-sm text-on-surface-variant">Professional Hub</p>
+          </div>
         </div>
-        <div className="flex justify-center mb-6">
-          <div className="relative w-32 h-32">
-            <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e1e2e" strokeWidth="3"/>
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke={scoreColor} strokeWidth="3" strokeDasharray={`${avgScore},100`} strokeLinecap="round"/>
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-3xl font-black" style={{ color: scoreColor }}>{avgScore}%</span>
-              <span className="text-xs text-gray-400 uppercase tracking-widest">Score</span>
+
+        <ul className="flex flex-col gap-base flex-1">
+          <li>
+            <Link className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300" href="/dashboard">
+              <span className="material-symbols-outlined">dashboard</span>
+              <span className="font-label-sm text-label-sm">Dashboard</span>
+            </Link>
+          </li>
+          <li>
+            <Link className="bg-secondary-container text-on-secondary-container rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-200" href="/interview-coach">
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
+              <span className="font-label-sm text-label-sm">Interview Coach</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/resume-matcher" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
+              <span className="material-symbols-outlined">description</span>
+              <span className="font-label-sm text-label-sm">Resume Matcher</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
+              <span className="material-symbols-outlined">history</span>
+              <span className="font-label-sm text-label-sm">Activity</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
+              <span className="material-symbols-outlined">analytics</span>
+              <span className="font-label-sm text-label-sm">Feedback</span>
+            </Link>
+          </li>
+        </ul>
+
+        <div className="mt-auto flex flex-col gap-stack-xs pb-2">
+          <button className="bg-primary text-on-primary font-label-sm text-label-sm rounded-xl py-3 px-4 mb-2 hover:opacity-90 transition-opacity flex justify-center items-center gap-2">
+            <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
+            Upgrade to Pro
+          </button>
+          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+            <span className="material-symbols-outlined text-[20px]">settings</span>
+            Settings
+          </Link>
+          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+            Logout
+          </Link>
+        </div>
+      </nav>
+
+      <div className="flex-1 flex flex-col lg:ml-64 min-h-screen">
+        <header className="sticky top-0 z-50 flex items-center w-full px-margin h-16 bg-surface border-b border-outline-variant">
+          <div className="lg:hidden">
+            <h1 className="text-headline-md font-headline-md font-bold text-primary">CareerPath</h1>
+          </div>
+
+          <div className="flex items-center gap-stack-sm ml-auto">
+            <button className="relative text-secondary hover:text-primary transition-colors p-1">
+              <span className="material-symbols-outlined text-[22px]">notifications</span>
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-error rounded-full border-2 border-surface"></span>
+            </button>
+            <button className="text-secondary hover:text-primary transition-colors p-1">
+              <span className="material-symbols-outlined text-[22px]">help</span>
+            </button>
+            <ThemeToggle isInline={true} />
+            <div className="ml-1 flex items-center justify-center">
+              <UserButton afterSignOutUrl="/" />
             </div>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-8">
-          <div className="bg-[#13131f] border border-white/10 rounded-full px-4 py-2 text-sm text-gray-300">
-            ✅ Correct: <span className="font-semibold text-white">{correctCount}</span>
-          </div>
-          <div className="bg-[#13131f] border border-white/10 rounded-full px-4 py-2 text-sm text-gray-300">
-            ❌ Wrong: <span className="font-semibold text-white">{wrongCount}</span>
-          </div>
-          <div className="bg-[#13131f] border border-white/10 rounded-full px-4 py-2 text-sm text-gray-300">
-            Total Score: <span className="font-semibold text-white">{totalScore}/{maxScore}</span>
-          </div>
-        </div>
-        <div className="space-y-4 mb-8">
-          {answers.map((a, i) => (
-            <div key={i} className="bg-[#13131f] border border-white/10 rounded-2xl p-5">
-              <div className="flex justify-between items-start gap-3 mb-3">
-                <p className="text-sm font-semibold text-gray-300 flex-1">Q{i + 1}. {a.question}</p>
-                <div className="flex items-center gap-2">
-                  <span className={`text-xs px-2 py-1 rounded-full border ${a.is_correct ? 'text-emerald-300 border-emerald-400/40' : 'text-rose-300 border-rose-400/40'}`}>
-                    {a.is_correct ? 'Correct' : 'Wrong'}
-                  </span>
-                  <span className="font-black text-lg shrink-0" style={{ color: a.score >= 7 ? '#4ade80' : a.score >= 4 ? '#facc15' : '#f87171' }}>{a.score}/10</span>
+        </header>
+
+        <main className="flex-1 p-margin pb-24 lg:pb-margin overflow-y-auto w-full max-w-container-max mx-auto space-y-gutter">
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 lg:p-8 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>military_tech</span>
+                </div>
+                <div>
+                  <h2 className="text-headline-md font-headline-md text-primary">Interview Complete</h2>
+                  <p className="text-[13px] text-on-surface-variant capitalize">{role} - {difficulty} - {questions.length} questions</p>
                 </div>
               </div>
-              <div className="bg-[#0a0a18] rounded-xl p-3 mb-3">
-                <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">Your Answer</p>
-                <p className="text-sm text-gray-300">{a.answer}</p>
-              </div>
-              <div className="flex gap-2">
-                <span className="text-indigo-400">💡</span>
-                <p className="text-sm text-indigo-300">{a.feedback}</p>
+              <div className="inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface px-3 py-1 text-[12px] text-on-surface-variant">
+                {resumeUsed ? 'Resume aligned' : 'General interview'}
               </div>
             </div>
-          ))}
-        </div>
-        <div className="flex gap-4">
-          <button onClick={() => router.push('/interview-coach')} className="flex-1 py-3 rounded-xl border border-white/10 text-gray-300 hover:bg-white/5 transition font-semibold">← New Session</button>
-          <button onClick={() => router.push('/dashboard')} className="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition font-semibold">Dashboard</button>
-        </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+              <div className="rounded-xl border border-outline-variant bg-surface p-4">
+                <p className="text-[12px] uppercase tracking-wider text-on-surface-variant">Average Score</p>
+                <p className="text-2xl font-bold text-primary mt-2">{avgScore}%</p>
+              </div>
+              <div className="rounded-xl border border-outline-variant bg-surface p-4">
+                <p className="text-[12px] uppercase tracking-wider text-on-surface-variant">Correct</p>
+                <p className="text-2xl font-bold text-primary mt-2">{correctCount}</p>
+              </div>
+              <div className="rounded-xl border border-outline-variant bg-surface p-4">
+                <p className="text-[12px] uppercase tracking-wider text-on-surface-variant">Total Score</p>
+                <p className="text-2xl font-bold text-primary mt-2">{totalScore}/{maxScore}</p>
+              </div>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-gutter">
+            <div className="xl:col-span-2 space-y-gutter">
+              {answers.map((a, i) => (
+                <div key={i} className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 shadow-sm">
+                  <div className="flex items-start justify-between gap-4 mb-3">
+                    <p className="text-[15px] font-semibold text-on-surface flex-1">Q{i + 1}. {a.question}</p>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[12px] px-2 py-1 rounded-full border ${a.is_correct ? 'text-primary border-primary/30' : 'text-on-surface-variant border-outline-variant'}`}>
+                        {a.is_correct ? 'Strong' : 'Needs work'}
+                      </span>
+                      <span className="text-[14px] font-semibold text-primary">{a.score}/10</span>
+                    </div>
+                  </div>
+                  <div className="bg-surface rounded-xl border border-outline-variant p-3 mb-3">
+                    <p className="text-[11px] text-on-surface-variant uppercase tracking-wider mb-1">Your Answer</p>
+                    <p className="text-[14px] text-on-surface">{a.answer}</p>
+                  </div>
+                  <div className="bg-surface-container-low rounded-xl border border-outline-variant p-3">
+                    <p className="text-[11px] text-on-surface-variant uppercase tracking-wider mb-1">Feedback</p>
+                    <p className="text-[14px] text-on-surface">{a.feedback}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <aside className="space-y-gutter">
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm">
+                <h3 className="text-headline-md font-headline-md text-primary mb-3">Next Steps</h3>
+                <p className="text-[13px] text-on-surface-variant mb-5">Use the summary to target improvements and schedule another mock interview.</p>
+                <div className="flex flex-col gap-3">
+                  <button onClick={() => router.push('/interview-coach')} className="w-full py-3 rounded-xl border border-outline-variant text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low transition-colors">
+                    Start a New Session
+                  </button>
+                  <button onClick={() => router.push('/dashboard')} className="w-full py-3 rounded-xl bg-primary text-on-primary font-label-sm text-label-sm hover:opacity-90 transition-opacity">
+                    Back to Dashboard
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </main>
       </div>
     </div>
   )
 
-  // ── ACTIVE INTERVIEW SCREEN ───────────────────────────────────────────────
-  const progress = questions.length > 0 ? (idx / questions.length) * 100 : 0
+  // ACTIVE INTERVIEW SCREEN
+  const progress = questions.length > 0 ? ((idx + 1) / questions.length) * 100 : 0
   const isRecording = phase === 'recording'
   const isSpeaking  = phase === 'speaking' || isPlaying
   const isProcessing = phase === 'processing'
   const isResult    = phase === 'result'
+  const statusLabel = isSpeaking
+    ? 'Interviewer speaking'
+    : isRecording
+      ? 'Recording response'
+      : isProcessing
+        ? 'Evaluating response'
+        : isResult
+          ? 'Feedback ready'
+          : 'Preparing session'
+  const statusDotClass = isSpeaking || isResult ? 'bg-primary' : 'bg-secondary'
+  const currentQuestion = questions[idx]
 
   return (
-    <div className="min-h-screen bg-[#0a0a12] text-white flex flex-col" style={{ fontFamily: "'Inter',sans-serif" }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
-        @keyframes pulse-ring { 0%{box-shadow:0 0 0 0 rgba(99,102,241,.5)} 70%{box-shadow:0 0 0 22px rgba(99,102,241,0)} 100%{box-shadow:0 0 0 0 rgba(99,102,241,0)} }
-        .pulse { animation: pulse-ring 1.5s ease infinite; }
-        @keyframes wave { 0%,100%{transform:scaleY(.3)} 50%{transform:scaleY(1)} }
-        .wave { animation: wave 1.1s ease-in-out infinite; transform-origin:bottom; }
-        @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
-        .fade-up { animation: fadeUp .4s ease both; }
-        @keyframes spin { to{transform:rotate(360deg)} }
-        .spin { animation: spin 1s linear infinite; }
-      `}</style>
-
-      {/* Header */}
-      <header className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0d0d1a]">
-        <div className="flex items-center gap-3">
-          <button onClick={() => { audioRef.current?.pause(); router.push('/interview-coach') }} className="p-2 rounded-lg hover:bg-white/10 text-gray-400 transition">✕</button>
+    <div className="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex">
+      <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-stack-md shadow-sm z-40 border-r border-outline-variant">
+        <div className="flex items-center gap-base mb-stack-md pt-2">
+          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>work</span>
           <div>
-            <p className="font-bold text-sm">{role}</p>
-            <p className="text-xs text-gray-500 capitalize">{difficulty} level</p>
+            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">CareerPath</h1>
+            <p className="font-label-sm text-label-sm text-on-surface-variant">Professional Hub</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-400 font-medium">{idx + 1} / {questions.length}</span>
+
+        <ul className="flex flex-col gap-base flex-1">
+          <li>
+            <Link className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300" href="/dashboard">
+              <span className="material-symbols-outlined">dashboard</span>
+              <span className="font-label-sm text-label-sm">Dashboard</span>
+            </Link>
+          </li>
+          <li>
+            <Link className="bg-secondary-container text-on-secondary-container rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-200" href="/interview-coach">
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
+              <span className="font-label-sm text-label-sm">Interview Coach</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/resume-matcher" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
+              <span className="material-symbols-outlined">description</span>
+              <span className="font-label-sm text-label-sm">Resume Matcher</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
+              <span className="material-symbols-outlined">history</span>
+              <span className="font-label-sm text-label-sm">Activity</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
+              <span className="material-symbols-outlined">analytics</span>
+              <span className="font-label-sm text-label-sm">Feedback</span>
+            </Link>
+          </li>
+        </ul>
+
+        <div className="mt-auto flex flex-col gap-stack-xs pb-2">
+          <button className="bg-primary text-on-primary font-label-sm text-label-sm rounded-xl py-3 px-4 mb-2 hover:opacity-90 transition-opacity flex justify-center items-center gap-2">
+            <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
+            Upgrade to Pro
+          </button>
+          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+            <span className="material-symbols-outlined text-[20px]">settings</span>
+            Settings
+          </Link>
+          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+            Logout
+          </Link>
         </div>
-      </header>
+      </nav>
 
-      {/* Progress bar */}
-      <div className="h-0.5 bg-white/5"><div className="h-full bg-indigo-500 transition-all duration-700" style={{ width: `${progress}%` }}/></div>
-
-      {/* Main */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-10 max-w-xl mx-auto w-full">
-
-        {/* Avatar */}
-        <div className="relative mb-8 flex items-center justify-center">
-          {(isSpeaking || isRecording) && (
-            <div className="absolute w-40 h-40 rounded-full border border-indigo-500/20 animate-ping" style={{ animationDuration: '2s' }}/>
-          )}
-          {isRecording && <div className="absolute w-28 h-28 rounded-full bg-violet-600/20 pulse"/>}
-          <div className={`w-24 h-24 rounded-full flex items-center justify-center text-4xl z-10 border-2 transition-all duration-500
-            ${isSpeaking ? 'bg-indigo-600 border-indigo-400 shadow-[0_0_30px_rgba(99,102,241,.5)]'
-              : isRecording ? 'bg-violet-700 border-violet-400 shadow-[0_0_25px_rgba(139,92,246,.5)]'
-              : isProcessing ? 'bg-amber-600/80 border-amber-400' : isResult ? 'bg-emerald-700 border-emerald-400' : 'bg-[#1a1a2e] border-white/10'}`}>
-            {isSpeaking ? '🤖' : isRecording ? '🎤' : isProcessing ? '⚙️' : isResult ? '✅' : '🤖'}
+      <div className="flex-1 flex flex-col lg:ml-64 min-h-screen">
+        <header className="sticky top-0 z-50 flex items-center w-full px-margin h-16 bg-surface border-b border-outline-variant">
+          <div className="lg:hidden">
+            <h1 className="text-headline-md font-headline-md font-bold text-primary">CareerPath</h1>
           </div>
 
-          {/* Sarvam badge */}
-          <div className="absolute -bottom-6 flex items-center gap-1 bg-[#13131f] border border-white/10 rounded-full px-2.5 py-0.5">
-            <span className="text-[10px] text-indigo-400 font-semibold">Powered by Sarvam AI</span>
-          </div>
-
-          {/* Voice bars while recording */}
-          {isRecording && (
-            <div className="absolute -bottom-12 flex items-end gap-0.5" style={{ height: 24 }}>
-              {[...Array(9)].map((_, i) => (
-                <div key={i} className="w-1 bg-violet-400 rounded-full wave"
-                  style={{ height: `${6 + audioLevel * 18}px`, animationDelay: `${i * 0.1}s`, opacity: 0.5 + audioLevel * 0.5 }}/>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Status label */}
-        <p className="text-xs font-semibold uppercase tracking-widest mt-6 mb-5"
-          style={{ color: isSpeaking ? '#818cf8' : isRecording ? '#a78bfa' : isProcessing ? '#fbbf24' : isResult ? '#4ade80' : '#6b7280' }}>
-          {isSpeaking ? '🔊 Sarvam AI is speaking...' : isRecording ? '🎤 Recording — speak now' : isProcessing ? '⚙️ Transcribing & evaluating...' : isResult ? '✅ Feedback ready' : 'Loading...'}
-        </p>
-
-        {/* Question card */}
-        {questions[idx] && (
-          <div key={idx} className="fade-up w-full bg-[#13131f] border border-white/10 rounded-2xl p-6 mb-5 shadow-xl">
-            <p className="text-xs text-indigo-400 font-semibold uppercase tracking-wider mb-3">Question {idx + 1}</p>
-            <p className="text-lg font-semibold leading-relaxed">{questions[idx].question}</p>
-          </div>
-        )}
-
-        {/* Transcript */}
-        {(isRecording || isProcessing || isResult) && (
-          <div className="fade-up w-full bg-[#0d0d1a] border border-white/5 rounded-xl p-4 mb-5 min-h-[70px]">
-            <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Your Answer</p>
-            <p className="text-sm text-gray-300 leading-relaxed">
-              {isProcessing && transcript === 'Transcribing...'
-                ? <span className="flex items-center gap-2 text-amber-400"><span className="w-3 h-3 border border-amber-400 border-t-transparent rounded-full spin inline-block"/>Transcribing via Sarvam...</span>
-                : transcript || <span className="text-gray-600 italic">Start speaking...</span>}
-            </p>
-          </div>
-        )}
-
-        {/* Feedback */}
-        {isResult && feedback && (
-          <div className="fade-up w-full bg-emerald-900/20 border border-emerald-500/30 rounded-xl p-4 mb-5">
-            <div className="flex justify-between mb-2">
-              <p className="text-xs text-emerald-400 font-semibold uppercase tracking-wider">AI Feedback</p>
-              <span className="text-emerald-400 font-black">{feedback.score}/10</span>
-            </div>
-            <p className="text-sm text-emerald-200">{feedback.feedback}</p>
-          </div>
-        )}
-
-        {/* Controls */}
-        <div className="flex gap-3 w-full">
-          {isRecording && (
-            <button onClick={handleSubmit} className="flex-1 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 transition font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(99,102,241,.4)]">
-              ✓ Submit Answer
+          <div className="flex items-center gap-stack-sm ml-auto">
+            <button className="relative text-secondary hover:text-primary transition-colors p-1">
+              <span className="material-symbols-outlined text-[22px]">notifications</span>
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-error rounded-full border-2 border-surface"></span>
             </button>
-          )}
-          {(isRecording || isSpeaking) && (
-            <button onClick={handleSkip} className="px-5 py-4 rounded-2xl border border-white/10 text-gray-400 hover:bg-white/5 transition font-semibold">
-              Skip →
+            <button className="text-secondary hover:text-primary transition-colors p-1">
+              <span className="material-symbols-outlined text-[22px]">help</span>
             </button>
-          )}
-        </div>
-      </main>
+            <ThemeToggle isInline={true} />
+            <div className="ml-1 flex items-center justify-center">
+              <UserButton afterSignOutUrl="/" />
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 p-margin pb-24 lg:pb-margin overflow-y-auto w-full max-w-container-max mx-auto space-y-gutter">
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 lg:p-8 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-[12px] text-on-surface-variant uppercase tracking-wider">Interview Session</p>
+                <h2 className="text-headline-lg font-headline-md text-primary mt-1">{role}</h2>
+                <p className="text-[13px] text-on-surface-variant capitalize">{difficulty} level</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-[13px] text-on-surface-variant font-medium">Question {idx + 1} of {questions.length}</span>
+                <span className="inline-flex items-center rounded-full border border-outline-variant bg-surface px-3 py-1 text-[12px] text-on-surface-variant">
+                  {resumeUsed ? 'Resume aligned' : 'General interview'}
+                </span>
+              </div>
+            </div>
+            <div className="mt-4 h-2 bg-surface-container-high rounded-full overflow-hidden">
+              <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }}></div>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-gutter">
+            <div className="xl:col-span-2 space-y-gutter">
+              <section className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant pb-4 mb-6">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${isSpeaking ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container-high text-secondary'}`}>
+                      <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>record_voice_over</span>
+                    </div>
+                    <div>
+                      <h3 className="text-headline-md font-headline-md text-primary">Interviewer</h3>
+                      <p className="text-[13px] text-on-surface-variant">Structured IT interview flow</p>
+                    </div>
+                  </div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-outline-variant bg-surface text-[12px] text-on-surface-variant">
+                    <span className={`w-2 h-2 rounded-full ${statusDotClass}`}></span>
+                    {statusLabel}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-[12px] text-on-surface-variant uppercase tracking-wider mb-2">Question {idx + 1}</p>
+                  <p className="text-body-lg text-on-surface leading-relaxed">{currentQuestion?.question || 'Preparing your question...'}</p>
+                </div>
+              </section>
+
+              <section className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-headline-md font-headline-md text-primary">Candidate Response</h3>
+                  {isRecording && (
+                    <span className="inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface px-3 py-1 text-[12px] text-on-surface-variant">
+                      <span className="w-2 h-2 rounded-full bg-secondary"></span>
+                      Recording
+                    </span>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-outline-variant bg-surface p-4 min-h-[90px]">
+                  <p className="text-[12px] text-on-surface-variant uppercase tracking-wider mb-2">Transcript</p>
+                  <p className="text-[14px] text-on-surface leading-relaxed">
+                    {isProcessing && transcript === 'Transcribing...'
+                      ? (
+                        <span className="inline-flex items-center gap-2 text-on-surface-variant">
+                          <span className="w-3 h-3 border border-outline-variant border-t-transparent rounded-full animate-spin"></span>
+                          Transcribing response...
+                        </span>
+                      )
+                      : transcript || <span className="text-on-surface-variant italic">Start speaking to record your answer.</span>}
+                  </p>
+                </div>
+
+                {isResult && feedback && (
+                  <div className="mt-4 rounded-xl border border-outline-variant bg-surface-container-low p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-[12px] text-on-surface-variant uppercase tracking-wider">Interviewer Feedback</p>
+                      <span className="text-[14px] font-semibold text-primary">{feedback.score}/10</span>
+                    </div>
+                    <p className="text-[14px] text-on-surface">{feedback.feedback}</p>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-3 mt-5">
+                  {isRecording && (
+                    <button onClick={handleSubmit} className="flex-1 py-3 rounded-xl bg-primary text-on-primary font-label-sm text-label-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                      Submit Answer
+                    </button>
+                  )}
+                  {(isRecording || isSpeaking) && (
+                    <button onClick={handleSkip} className="px-5 py-3 rounded-xl border border-outline-variant text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low transition-colors">
+                      Skip Question
+                    </button>
+                  )}
+                </div>
+              </section>
+            </div>
+
+            <aside className="space-y-gutter">
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm">
+                <h3 className="text-headline-md font-headline-md text-primary mb-3">Live Audio</h3>
+                <p className="text-[13px] text-on-surface-variant mb-4">
+                  {isRecording ? 'Microphone is live. Speak clearly and at a steady pace.' : 'Microphone will activate during your response.'}
+                </p>
+                <div className="flex items-end gap-1 h-12">
+                  {[...Array(8)].map((_, i) => {
+                    const base = 6 + (audioLevel * 18)
+                    const height = Math.max(6, base - i * 2)
+                    return (
+                      <div
+                        key={i}
+                        className={`w-2 rounded-full ${isRecording ? 'bg-secondary' : 'bg-surface-container-high'}`}
+                        style={{ height: `${height}px`, opacity: isRecording ? 0.5 + audioLevel * 0.5 : 0.4 }}
+                      />
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm">
+                <h3 className="text-headline-md font-headline-md text-primary mb-3">Interview Tips</h3>
+                <div className="space-y-3 text-[13px] text-on-surface-variant">
+                  <p>Keep answers between 60 and 90 seconds.</p>
+                  <p>Use the STAR method for behavioral questions.</p>
+                  <p>Quantify impact with metrics when possible.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
     </div>
   )
 }
@@ -460,10 +669,10 @@ function VoiceSessionInner() {
 export default function VoiceSessionPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-[#0a0a12] flex items-center justify-center">
-        <div className="text-center text-white">
-          <div className="w-10 h-10 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"/>
-          <p className="text-gray-400 text-sm">Loading session...</p>
+      <div className="min-h-screen bg-surface flex items-center justify-center">
+        <div className="text-center text-on-surface">
+          <div className="w-10 h-10 border-2 border-outline-variant border-t-transparent rounded-full animate-spin mx-auto mb-3"/>
+          <p className="text-on-surface-variant text-sm">Loading session...</p>
         </div>
       </div>
     }>
