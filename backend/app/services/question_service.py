@@ -1,7 +1,10 @@
 import json
 import os
 import random
+import re
 from typing import List, Dict, Optional
+
+from app.services.gemini_service import generate_json_response
 
 
 DATASET_PATH = os.path.abspath(
@@ -21,6 +24,8 @@ LEVEL_MAP = {
 }
 
 _SEED_CHECK_DONE = False
+
+MAX_RESUME_CHARS = 6000
 
 
 def _get_supabase():
@@ -176,6 +181,54 @@ def _as_list(value) -> List[str]:
     return []
 
 
+def _truncate_resume_text(text: str) -> str:
+    if not text:
+        return ""
+    clean = " ".join(text.split())
+    return clean[:MAX_RESUME_CHARS]
+
+
+def _extract_project_candidates(resume_text: str) -> List[str]:
+    if not resume_text:
+        return []
+    lines = [line.strip() for line in resume_text.splitlines() if line.strip()]
+    candidates = []
+    for line in lines:
+        if len(line) > 80:
+            continue
+        if re.search(r"\b(project|projects|capstone|thesis|case study)\b", line, re.IGNORECASE):
+            cleaned = re.sub(r"^(projects?|project)\s*[:\-]\s*", "", line, flags=re.IGNORECASE).strip()
+            if cleaned and cleaned.lower() not in {"project", "projects"}:
+                candidates.append(cleaned)
+
+    deduped = []
+    seen = set()
+    for item in candidates:
+        key = item.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(item)
+
+    return deduped[:3]
+
+
+def _normalize_question_item(item: Dict) -> Optional[Dict]:
+    if not isinstance(item, dict):
+        return None
+    question_text = item.get("question") or item.get("question_text")
+    if not question_text:
+        return None
+    return {
+        "question": question_text,
+        "expected_answer": item.get("expected_answer") or item.get("answer") or "",
+        "keywords": _as_list(item.get("keywords")),
+        "topic": item.get("topic"),
+        "skills": _as_list(item.get("skills")),
+        "jd_tags": _as_list(item.get("jd_tags")),
+    }
+
+
 async def generate_questions(role: str, experience_level: str = "mid", count: int = 5):
     role_value = _normalize_role(role)
     level_value = _normalize_level(experience_level)
@@ -214,3 +267,87 @@ async def generate_questions(role: str, experience_level: str = "mid", count: in
         })
 
     return questions
+
+
+async def _fallback_resume_questions(role: str, experience_level: str, resume_text: str, count: int):
+    project_candidates = _extract_project_candidates(resume_text)
+    questions = []
+
+    for project in project_candidates:
+        questions.append({
+            "question": f'Walk me through your project "{project}" from the resume. What problem did it solve, what was your role, and what was the outcome?',
+            "expected_answer": "Explain the problem, your responsibilities, the technical choices, and measurable impact.",
+            "keywords": ["project", "impact", "role"],
+            "topic": "project",
+            "skills": [],
+            "jd_tags": [],
+        })
+
+    if not questions:
+        questions.append({
+            "question": "Pick a recent project from your resume and describe the goal, your contributions, and the results.",
+            "expected_answer": "Summarize the project scope, your role, and impact with metrics if possible.",
+            "keywords": ["project", "impact"],
+            "topic": "project",
+            "skills": [],
+            "jd_tags": [],
+        })
+
+    remaining = max(count - len(questions), 0)
+    if remaining > 0:
+        extra = await generate_questions(role=role, experience_level=experience_level, count=remaining)
+        questions.extend(extra)
+
+    return questions[:count]
+
+
+async def generate_questions_from_resume(
+    role: str,
+    experience_level: str,
+    resume_text: str,
+    count: int = 5,
+    target_company: Optional[str] = None,
+):
+    resume_text = _truncate_resume_text(resume_text)
+    if not resume_text:
+        return await _fallback_resume_questions(role, experience_level, resume_text, count)
+
+    prompt = f"""
+You are a senior technical interviewer. Generate {count} interview questions for the role below.
+
+Rules:
+- Do not include an introduction question. The intro is handled separately.
+- At least 2 questions must reference specific projects from the resume by name.
+- Include 1 behavioral question using the STAR method.
+- Focus on realistic IT interview depth for the experience level.
+- Return ONLY JSON (no markdown). Output a JSON array of objects with keys:
+  question, expected_answer, keywords, topic, skills, jd_tags
+
+Role: {role}
+Experience level: {experience_level}
+Target company: {target_company or "N/A"}
+
+Resume text:
+{resume_text}
+"""
+
+    raw = await generate_json_response(prompt)
+    if isinstance(raw, dict) and raw.get("error"):
+        return await _fallback_resume_questions(role, experience_level, resume_text, count)
+
+    if isinstance(raw, dict) and "questions" in raw:
+        raw = raw.get("questions")
+
+    if not isinstance(raw, list):
+        return await _fallback_resume_questions(role, experience_level, resume_text, count)
+
+    questions = []
+    for item in raw:
+        normalized = _normalize_question_item(item)
+        if normalized:
+            questions.append(normalized)
+
+    if not questions:
+        return await _fallback_resume_questions(role, experience_level, resume_text, count)
+
+    return questions[:count]

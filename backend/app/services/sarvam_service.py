@@ -60,15 +60,19 @@ def text_to_speech(
     return audio_bytes
 
 
-def speech_to_text(audio_bytes: bytes, language_code: str = "en-IN") -> str:
+def speech_to_text(audio_bytes: bytes, language_code: str = "en-IN", filename: str = "") -> str:
     """
     Transcribe audio bytes using Sarvam saaras:v3.
     Returns the transcript string.
     """
     client = _get_client()
 
-    # Write audio to a temp WAV file for the SDK
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+    # Write audio to a temp file that matches the source extension
+    ext = os.path.splitext(filename or "")[1].lower()
+    if ext not in {".wav", ".webm", ".mp3"}:
+        ext = ".wav"
+
+    with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
         tmp.write(audio_bytes)
         tmp_path = tmp.name
 
