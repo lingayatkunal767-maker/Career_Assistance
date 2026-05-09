@@ -1,10 +1,16 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from app.schemas.base_schemas import InterviewSessionCreate, InterviewAnswerSubmit
-from app.services.question_service import generate_questions, seed_question_bank
+from app.services.question_service import generate_questions, generate_questions_from_resume, seed_question_bank
+from app.utils.pdf_parser import extract_text_from_pdf
 import random
 import uuid
+import os
+import shutil
 
 router = APIRouter(prefix="/interview", tags=["interview"])
+
+UPLOAD_DIR = os.path.join("uploads", "resumes")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 def _get_supabase():
@@ -22,6 +28,15 @@ async def start_interview(session_data: InterviewSessionCreate):
         supabase = _get_supabase()
         session_id = str(uuid.uuid4())  # fallback local ID
         db_error = None
+
+        intro_question = {
+            "question": "Please introduce yourself and highlight the experience most relevant to this role.",
+            "expected_answer": "A concise summary of background, skills, and impact.",
+            "keywords": ["introduction", "experience", "skills", "impact"],
+            "topic": "introduction",
+            "skills": [],
+            "jd_tags": [],
+        }
 
         # --- Try to persist session to DB (non-fatal) ---
         if supabase is not None:
@@ -42,11 +57,13 @@ async def start_interview(session_data: InterviewSessionCreate):
 
         # --- Generate Questions (always runs) ---
         question_count = random.randint(5, 8)
+        core_count = max(question_count - 1, 1)
         questions = await generate_questions(
             role=session_data.target_role,
             experience_level=session_data.difficulty,
-            count=question_count,
+            count=core_count,
         )
+        questions = [intro_question] + questions
 
         # --- Try to persist questions to DB (non-fatal) ---
         if supabase is not None and db_error is None:
@@ -98,6 +115,124 @@ async def start_interview(session_data: InterviewSessionCreate):
 
         return result
 
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/start-with-resume")
+async def start_interview_with_resume(
+    clerk_id: str = Form(...),
+    target_role: str = Form(...),
+    target_company: str = Form(None),
+    difficulty: str = Form("mid-level"),
+    resume: UploadFile = File(...),
+):
+    try:
+        if not resume.filename.lower().endswith(".pdf"):
+            raise HTTPException(status_code=400, detail="Only PDF resumes are supported")
+
+        supabase = _get_supabase()
+        session_id = str(uuid.uuid4())
+        db_error = None
+
+        intro_question = {
+            "question": "Please introduce yourself and highlight the experience most relevant to this role.",
+            "expected_answer": "A concise summary of background, skills, and impact.",
+            "keywords": ["introduction", "experience", "skills", "impact"],
+            "topic": "introduction",
+            "skills": [],
+            "jd_tags": [],
+        }
+
+        # Save resume locally for parsing
+        safe_name = os.path.basename(resume.filename)
+        file_path = os.path.join(UPLOAD_DIR, f"{clerk_id}_{safe_name}")
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(resume.file, buffer)
+
+        resume_text = extract_text_from_pdf(file_path)
+
+        # --- Try to persist session to DB (non-fatal) ---
+        if supabase is not None:
+            try:
+                db_response = supabase.table("interview_sessions").insert({
+                    "clerk_id": clerk_id,
+                    "target_role": target_role,
+                    "target_company": target_company,
+                    "difficulty": difficulty,
+                    "status": "started",
+                }).execute()
+
+                if db_response.data and len(db_response.data) > 0:
+                    session_id = db_response.data[0]["id"]
+            except Exception as e:
+                db_error = str(e)
+                print(f"[Interview] DB session insert skipped (table may not exist): {db_error}")
+
+        # --- Generate Questions (resume-driven) ---
+        question_count = random.randint(5, 8)
+        core_count = max(question_count - 1, 1)
+        resume_questions = await generate_questions_from_resume(
+            role=target_role,
+            experience_level=difficulty,
+            resume_text=resume_text,
+            count=core_count,
+            target_company=target_company,
+        )
+        questions = [intro_question] + resume_questions
+
+        # --- Try to persist questions to DB (non-fatal) ---
+        if supabase is not None and db_error is None:
+            try:
+                questions_to_insert = []
+                for q in questions:
+                    questions_to_insert.append({
+                        "session_id": session_id,
+                        "question_text": q.get("question"),
+                        "expected_answer": q.get("expected_answer", ""),
+                        "reference_keywords": q.get("keywords") or [],
+                        "topic": q.get("topic"),
+                        "skills": q.get("skills") or [],
+                        "jd_tags": q.get("jd_tags") or [],
+                        "question_bank_id": q.get("question_bank_id"),
+                    })
+
+                if questions_to_insert:
+                    insert_response = (
+                        supabase.table("interview_questions")
+                        .insert(questions_to_insert)
+                        .select("id, question_text, expected_answer, reference_keywords, topic, skills, jd_tags")
+                        .execute()
+                    )
+                    if insert_response.data:
+                        questions = [
+                            {
+                                "question_id": row.get("id"),
+                                "question": row.get("question_text"),
+                                "expected_answer": row.get("expected_answer", ""),
+                                "keywords": row.get("reference_keywords") or [],
+                                "topic": row.get("topic"),
+                                "skills": row.get("skills") or [],
+                                "jd_tags": row.get("jd_tags") or [],
+                            }
+                            for row in insert_response.data
+                        ]
+            except Exception as e:
+                print(f"[Interview] DB question insert skipped: {e}")
+
+        result = {
+            "session_id": session_id,
+            "questions": questions,
+            "db_persisted": db_error is None and supabase is not None,
+            "resume_used": True,
+        }
+
+        if db_error:
+            result["warning"] = "Session not saved to DB. Run fix_all_tables.sql in Supabase SQL Editor."
+
+        return result
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
