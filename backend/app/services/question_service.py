@@ -26,6 +26,7 @@ LEVEL_MAP = {
 _SEED_CHECK_DONE = False
 
 MAX_RESUME_CHARS = 6000
+GENERAL_JD_TAG = "software_questions"
 
 
 def _get_supabase():
@@ -181,6 +182,15 @@ def _as_list(value) -> List[str]:
     return []
 
 
+def _filter_general_rows(rows: List[Dict]) -> List[Dict]:
+    general = []
+    for row in rows:
+        tags = [t.lower() for t in _as_list(row.get("jd_tags"))]
+        if GENERAL_JD_TAG in tags:
+            general.append(row)
+    return general
+
+
 def _truncate_resume_text(text: str) -> str:
     if not text:
         return ""
@@ -234,16 +244,26 @@ async def generate_questions(role: str, experience_level: str = "mid", count: in
     level_value = _normalize_level(experience_level)
 
     rows = _fetch_supabase_rows(role_value, level_value)
+    level_rows = _fetch_supabase_rows(None, level_value)
+    role_rows = _fetch_supabase_rows(role_value, None)
+
     if not rows:
-        rows = _fetch_supabase_rows(None, level_value)
-    if not rows:
-        rows = _fetch_supabase_rows(role_value, None)
-    if not rows:
-        rows = _load_local_question_bank()
+        rows = level_rows or role_rows or _load_local_question_bank()
+
+    general_rows = _filter_general_rows(level_rows)
+    if general_rows:
+        general_count = min(max(1, count // 3), len(general_rows))
+        random.shuffle(general_rows)
+        rows = rows + general_rows[:general_count]
 
     if rows:
         rows = _filter_rows(rows, role_value, level_value) or rows
         rows = _dedupe_questions(rows)
+
+    if general_rows:
+        rows = _dedupe_questions((rows or []) + general_rows)
+
+    if rows:
         random.shuffle(rows)
         rows = rows[:count]
 

@@ -40,7 +40,7 @@ export default function LandingPage() {
             <path d="M6 12v5c3 3 9 3 12 0v-5" />
           </svg>
         </div>
-        <span className="brand-name">CareerPath</span>
+        <span className="brand-name">Career Assistance</span>
       </Link>
 
       {/* Hero */}
@@ -55,7 +55,7 @@ export default function LandingPage() {
           {/* Subtitle */}
           <p className="landing-subtitle">
             Practice mock interviews, analyze your resume against job descriptions,
-            and get instant AI feedback — all in one professional hub.
+            and get instant AI feedback — all in one career assistance hub.
           </p>
 
           {/* CTA Buttons */}

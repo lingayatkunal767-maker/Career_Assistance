@@ -2,38 +2,40 @@ import json
 from app.config import settings
 
 try:
-    import google.generativeai as genai
+    from google import genai
+    from google.genai import types
     _gemini_import_error = None
 except Exception as e:
     genai = None
+    types = None
     _gemini_import_error = str(e)
 
-MODEL_NAME = "gemini-1.5-flash"
+MODEL_NAME = getattr(settings, "GEMINI_MODEL", None) or "gemini-1.5-flash-latest"
 
-def _get_model():
+def _get_client():
     if genai is None:
-        return None, f"Gemini SDK not installed: {_gemini_import_error}"
+        return None, f"google-genai SDK not installed: {_gemini_import_error}"
 
     api_key = getattr(settings, "GEMINI_API_KEY", None)
     if not api_key:
         return None, "GEMINI_API_KEY is not set"
 
     try:
-        genai.configure(api_key=api_key)
-        return genai.GenerativeModel(MODEL_NAME), None
+        return genai.Client(api_key=api_key), None
     except Exception as e:
         return None, str(e)
 
 async def generate_json_response(prompt: str) -> dict:
     """Calls Gemini API and ensures a valid JSON response."""
-    model, error = _get_model()
+    client, error = _get_client()
     if error:
         return {"error": error}
 
     try:
-        response = model.generate_content(
-            prompt + "\nReturn ONLY valid JSON. Do not use markdown blocks.",
-            generation_config=genai.GenerationConfig(response_mime_type="application/json")
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=prompt + "\nReturn ONLY valid JSON. Do not use markdown blocks.",
+            config=types.GenerateContentConfig(response_mime_type="application/json"),
         )
         try:
             return json.loads(response.text)
@@ -44,12 +46,15 @@ async def generate_json_response(prompt: str) -> dict:
         return {"error": str(e)}
 
 async def generate_text_response(prompt: str) -> str:
-    model, error = _get_model()
+    client, error = _get_client()
     if error:
         return error
 
     try:
-        response = model.generate_content(prompt)
-        return response.text
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=prompt,
+        )
+        return response.text or ""
     except Exception as e:
         return str(e)

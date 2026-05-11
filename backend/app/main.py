@@ -1,15 +1,18 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.config import settings
 from app.routes import resume, interview, feedback, health
 from app.routes import sarvam
-from app.config import settings
 
 app = FastAPI(title="Career Assistance AI Backend")
 
+cors_origins = settings.CORS_ORIGINS or ["http://localhost:3000", "http://127.0.0.1:3000"]
+allow_credentials = cors_origins != ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=cors_origins,
+    allow_credentials=allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )

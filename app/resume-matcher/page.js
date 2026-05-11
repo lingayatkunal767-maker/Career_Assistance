@@ -1,33 +1,29 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
-import { useUser, UserButton } from '@clerk/nextjs'
+import { useUser, UserButton, SignOutButton } from '@clerk/nextjs'
+import ResumeUpload from '@/components/ResumeUpload'
+import ATSScore from '@/components/ATSScore'
+import SkillGap from '@/components/SkillGap'
 
 export default function ResumeMatcherPage() {
   const router = useRouter()
   const { isLoaded, isSignedIn, user } = useUser()
+  const apiUrl = '/api/resume/analyze'
   
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [jobDescription, setJobDescription] = useState('')
   const [resumeFile, setResumeFile] = useState(null)
   const [analysisResult, setAnalysisResult] = useState(null)
   
-  const fileInputRef = useRef(null)
-
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
       router.push('/')
     }
   }, [isLoaded, isSignedIn, router])
-
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      setResumeFile(e.target.files[0])
-    }
-  }
 
   const handleAnalyze = async () => {
     if (!resumeFile || !jobDescription.trim()) {
@@ -41,9 +37,9 @@ export default function ResumeMatcherPage() {
       const formData = new FormData()
       formData.append('clerk_id', user.id)
       formData.append('job_description', jobDescription)
-      formData.append('file', resumeFile)
+      formData.append('resume', resumeFile) // Updated to match FastAPI backend 'resume' field
 
-      const response = await fetch('http://127.0.0.1:8000/resume/analyze', {
+      const response = await fetch(apiUrl, {
         method: 'POST',
         body: formData,
       })
@@ -54,7 +50,7 @@ export default function ResumeMatcherPage() {
       }
 
       const data = await response.json()
-      setAnalysisResult(data.analysis || null)
+      setAnalysisResult(data) // Using the complete response
     } catch (error) {
       console.error('Error analyzing resume:', error)
       alert(`Backend Error: ${error.message}\n\nMake sure the backend is running and .env keys are set.`)
@@ -71,18 +67,38 @@ export default function ResumeMatcherPage() {
 
   if (!isLoaded || !isSignedIn || !user) return null
 
-  const matchedSkills = analysisResult?.matched_skills || []
-  const missingSkills = analysisResult?.missing_skills || []
+  // Format AI Feedback into bullet points for display if needed
+  const renderAIFeedback = (feedback) => {
+    if (!feedback) return null;
+    // split by new lines and render nicely
+    const lines = feedback.split('\n').filter(line => line.trim().length > 0);
+    return (
+      <div className="bg-primary/5 border border-primary/20 rounded-2xl p-8 shadow-sm">
+        <div className="flex items-center gap-2 border-b border-primary/20 pb-4 mb-6">
+          <span className="material-symbols-outlined text-primary text-[24px]">psychology</span>
+          <h3 className="text-headline-md font-headline-md text-primary">AI Suggestions</h3>
+        </div>
+        <div className="prose prose-sm dark:prose-invert max-w-none text-on-surface-variant">
+          {lines.map((line, idx) => {
+             // Basic formatting for bold text from markdown "**text**"
+             const formattedLine = line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-primary">$1</strong>');
+             return (
+                <p key={idx} className="mb-3 leading-relaxed" dangerouslySetInnerHTML={{ __html: formattedLine }}></p>
+             )
+          })}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex">
       {/* ===== SIDEBAR (Desktop) ===== */}
       <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-stack-md shadow-sm z-40 border-r border-outline-variant">
         <div className="flex items-center gap-base mb-stack-md pt-2">
-          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>work</span>
+          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>support_agent</span>
           <div>
-            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">CareerPath</h1>
-            <p className="font-label-sm text-label-sm text-on-surface-variant">Professional Hub</p>
+            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">Career Assistance</h1>
           </div>
         </div>
 
@@ -106,7 +122,7 @@ export default function ResumeMatcherPage() {
             </Link>
           </li>
           <li>
-            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
+            <Link href="/activity" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
               <span className="material-symbols-outlined">history</span>
               <span className="font-label-sm text-label-sm">Activity</span>
             </Link>
@@ -125,14 +141,16 @@ export default function ResumeMatcherPage() {
             <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
             Upgrade to Pro
           </button>
-          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+          <Link href="/settings" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
             <span className="material-symbols-outlined text-[20px]">settings</span>
             Settings
           </Link>
-          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
-            <span className="material-symbols-outlined text-[20px]">logout</span>
-            Logout
-          </Link>
+          <SignOutButton redirectUrl="/">
+            <button className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+              <span className="material-symbols-outlined text-[20px]">logout</span>
+              Logout
+            </button>
+          </SignOutButton>
         </div>
       </nav>
 
@@ -141,20 +159,17 @@ export default function ResumeMatcherPage() {
         {/* Top Bar */}
         <header className="sticky top-0 z-50 flex items-center w-full px-margin h-16 bg-surface border-b border-outline-variant">
           <div className="lg:hidden">
-            <h1 className="text-headline-md font-headline-md font-bold text-primary">CareerPath</h1>
+            <h1 className="text-headline-md font-headline-md font-bold text-primary">Career Assistance</h1>
           </div>
 
           <div className="flex items-center gap-stack-sm ml-auto">
-            <button className="relative text-secondary hover:text-primary transition-colors p-1">
+            <button className="relative text-secondary hover:text-primary transition-colors p-1" aria-label="Notifications">
               <span className="material-symbols-outlined text-[22px]">notifications</span>
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-error rounded-full border-2 border-surface"></span>
-            </button>
-            <button className="text-secondary hover:text-primary transition-colors p-1">
-              <span className="material-symbols-outlined text-[22px]">help</span>
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-error text-[10px] leading-4 text-on-primary text-center border-2 border-surface">3</span>
             </button>
             <ThemeToggle isInline={true} />
             <div className="ml-1 flex items-center justify-center">
-              <UserButton afterSignOutUrl="/" />
+              <UserButton afterSignOutUrl="/" userProfileMode="modal" />
             </div>
           </div>
         </header>
@@ -167,87 +182,42 @@ export default function ResumeMatcherPage() {
             <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-secondary-container/20 to-transparent pointer-events-none"></div>
             <div className="flex items-center gap-4 relative z-10">
               <div className="w-14 h-14 bg-secondary-container text-on-secondary-container rounded-xl flex items-center justify-center">
-                <span className="material-symbols-outlined text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>document_scanner</span>
+                <span className="material-symbols-outlined text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>troubleshoot</span>
               </div>
               <div>
                 <h2 className="text-display-xl font-display-xl text-primary mb-1">Resume Matcher</h2>
                 <p className="text-body-lg text-on-surface-variant max-w-2xl">
-                  Upload your resume and paste a job description to see how well you match the role.
+                  Upload your resume and paste a job description. We'll use NLP and AI to score your resume and give you tailored feedback.
                 </p>
               </div>
             </div>
           </section>
 
-          {!analysisResult && !isAnalyzing && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
-              {/* Resume Upload */}
-              <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-8 shadow-sm flex flex-col">
-                <div className="flex items-center gap-2 border-b border-outline-variant pb-4 mb-6">
-                  <span className="material-symbols-outlined text-primary text-[24px]">upload_file</span>
-                  <h3 className="text-headline-md font-headline-md text-primary">1. Your Resume</h3>
-                </div>
-
-                <div 
-                  className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-outline-variant rounded-xl p-8 text-center cursor-pointer hover:bg-surface-container-low transition-colors min-h-[250px]"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <input 
-                    type="file" 
-                    accept=".pdf" 
-                    className="hidden" 
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                  />
-                  <span className="material-symbols-outlined text-secondary text-[48px] mb-4">cloud_upload</span>
-                  <p className="text-body-md text-on-surface font-medium mb-1">
-                    {resumeFile ? resumeFile.name : "Click to upload or drag and drop"}
-                  </p>
-                  <p className="text-[13px] text-on-surface-variant">PDF up to 10MB</p>
-                </div>
-              </div>
-
-              {/* Job Description */}
-              <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-8 shadow-sm flex flex-col">
-                <div className="flex items-center gap-2 border-b border-outline-variant pb-4 mb-6">
-                  <span className="material-symbols-outlined text-primary text-[24px]">description</span>
-                  <h3 className="text-headline-md font-headline-md text-primary">2. Job Description</h3>
-                </div>
-
-                <textarea
-                  value={jobDescription}
-                  onChange={(e) => setJobDescription(e.target.value)}
-                  placeholder="Paste the target job description here..."
-                  className="flex-1 w-full bg-surface border border-outline-variant text-on-surface rounded-xl p-4 focus:ring-2 focus:ring-primary focus:border-primary transition-all text-[15px] resize-none min-h-[250px] placeholder:text-outline"
-                />
-              </div>
-
-              <div className="md:col-span-2 flex justify-center mt-2">
-                <button
-                  onClick={handleAnalyze}
-                  disabled={!resumeFile || !jobDescription.trim()}
-                  className="w-full md:w-auto bg-primary text-on-primary font-headline-md text-[18px] px-12 py-4 rounded-xl hover:opacity-90 transition-opacity flex justify-center items-center gap-2 shadow-md disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  <span className="material-symbols-outlined text-[24px]">analytics</span>
-                  Analyze Match
-                </button>
-              </div>
-            </div>
+          {!analysisResult && (
+            <ResumeUpload 
+              resumeFile={resumeFile}
+              setResumeFile={setResumeFile}
+              jobDescription={jobDescription}
+              setJobDescription={setJobDescription}
+              handleAnalyze={handleAnalyze}
+              isAnalyzing={isAnalyzing}
+            />
           )}
 
           {isAnalyzing && (
-            <div className="flex flex-col items-center justify-center min-h-[50vh] gap-6 text-center bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm">
+            <div className="flex flex-col items-center justify-center min-h-[40vh] gap-6 text-center bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm">
               <div className="relative w-24 h-24">
                 <svg className="w-full h-full animate-spin text-primary" viewBox="0 0 100 100">
                   <circle cx="50" cy="50" fill="none" r="45" stroke="var(--outline-variant, #e0e3e5)" strokeWidth="8" />
                   <circle cx="50" cy="50" fill="none" r="45" stroke="currentColor" strokeDasharray="283" strokeDashoffset="75" strokeWidth="8" strokeLinecap="round" />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-primary text-3xl animate-pulse">document_scanner</span>
+                  <span className="material-symbols-outlined text-primary text-3xl animate-pulse">model_training</span>
                 </div>
               </div>
               <div>
-                <h3 className="text-headline-md font-headline-md text-on-surface mb-2">Analyzing Profile</h3>
-                <p className="text-body-md text-on-surface-variant">Cross-referencing your experience with the role requirements...</p>
+                <h3 className="text-headline-md font-headline-md text-on-surface mb-2">Analyzing Profile using NLP...</h3>
+                <p className="text-body-md text-on-surface-variant">Extracting skills and calculating cosine similarity embeddings...</p>
               </div>
             </div>
           )}
@@ -255,83 +225,21 @@ export default function ResumeMatcherPage() {
           {analysisResult && (
             <div className="space-y-gutter animate-fade-in-up">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
-                <section className="lg:col-span-2 bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 shadow-sm">
-                  <div className="flex flex-col md:flex-row items-center gap-8">
-                    <div className="relative flex items-center justify-center w-40 h-40">
-                      <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" fill="none" r="45" stroke="var(--outline-variant, #e0e3e5)" strokeWidth="8" />
-                        <circle
-                          className="transition-all duration-1000 ease-out"
-                          cx="50"
-                          cy="50"
-                          fill="none"
-                          r="45"
-                          stroke="var(--primary, currentColor)"
-                          strokeDasharray="283"
-                          strokeDashoffset={Math.max(0, 283 - Math.round((Number(analysisResult.score || 0) / 100) * 283))}
-                          strokeWidth="8"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                      <div className="absolute flex flex-col items-center justify-center">
-                        <span className="text-[36px] font-bold text-primary">{Number(analysisResult.score || 0)}%</span>
-                        <span className="text-[11px] font-medium text-on-surface-variant uppercase tracking-widest mt-1">Match</span>
-                      </div>
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-headline-md font-headline-md text-primary mb-3">Summary</h3>
-                      <p className="text-body-md text-on-surface-variant mb-6 leading-relaxed">
-                        {analysisResult.recommendations || 'Add more role-relevant keywords and measurable impact to improve the match.'}
-                      </p>
-                      <div className="flex flex-wrap gap-3">
-                        <button
-                          onClick={handleReset}
-                          className="bg-primary text-on-primary px-6 py-3 rounded-xl font-label-sm text-[14px] hover:opacity-90 transition-opacity flex items-center gap-2"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">refresh</span>
-                          New Analysis
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </section>
+                {/* Score Section */}
+                <ATSScore 
+                  score={analysisResult.ats_score} 
+                  handleReset={handleReset} 
+                />
 
-                <section className="lg:col-span-1 bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 shadow-sm">
-                  <div className="flex items-center gap-2 border-b border-outline-variant pb-4 mb-6">
-                    <span className="material-symbols-outlined text-primary text-[24px]">verified</span>
-                    <h3 className="text-headline-md font-headline-md text-primary">Skills</h3>
-                  </div>
-
-                  <div className="space-y-6">
-                    <div>
-                      <h4 className="text-[12px] font-medium text-on-surface-variant mb-3 uppercase tracking-widest">Matched</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {matchedSkills.length === 0 && (
-                          <span className="text-[14px] text-on-surface-variant">No matched skills returned.</span>
-                        )}
-                        {matchedSkills.map((skill) => (
-                          <span key={skill} className="bg-[#dcfce7] text-[#166534] dark:bg-[rgba(74,222,128,0.15)] dark:text-[#86efac] px-3 py-1.5 rounded-full font-label-sm text-[13px] flex items-center gap-1.5 border border-[#4ade80]/30">
-                            <span className="material-symbols-outlined text-[16px]">check_circle</span> {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="text-[12px] font-medium text-on-surface-variant mb-3 uppercase tracking-widest">Missing or Weak</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {missingSkills.length === 0 && (
-                          <span className="text-[14px] text-on-surface-variant">No missing skills returned.</span>
-                        )}
-                        {missingSkills.map((skill) => (
-                          <span key={skill} className="bg-[#fef3c7] text-[#92400e] dark:bg-[rgba(251,191,36,0.15)] dark:text-[#fcd34d] px-3 py-1.5 rounded-full font-label-sm text-[13px] flex items-center gap-1.5 border border-[#fbbf24]/30">
-                            <span className="material-symbols-outlined text-[16px]">warning</span> {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </section>
+                {/* Skills Gap Section */}
+                <div className="lg:col-span-2 flex flex-col gap-gutter">
+                  <SkillGap 
+                    matchedSkills={analysisResult.resume_skills || []}
+                    missingSkills={analysisResult.missing_skills || []}
+                  />
+                  {/* AI Feedback Section */}
+                  {renderAIFeedback(analysisResult.ai_feedback)}
+                </div>
               </div>
             </div>
           )}
@@ -351,10 +259,6 @@ export default function ResumeMatcherPage() {
         <Link className="flex flex-col items-center justify-center text-primary bg-secondary-container/20 rounded-full px-4 py-1 active:scale-90 transition-transform duration-150" href="/resume-matcher">
           <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>document_scanner</span>
           <span className="font-label-sm text-[10px]">Scanner</span>
-        </Link>
-        <Link className="flex flex-col items-center justify-center text-secondary hover:text-primary active:scale-90 transition-transform duration-150" href="#">
-          <span className="material-symbols-outlined">person</span>
-          <span className="font-label-sm text-[10px]">Profile</span>
         </Link>
       </nav>
     </div>

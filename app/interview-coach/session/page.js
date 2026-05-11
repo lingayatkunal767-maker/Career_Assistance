@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, useCallback, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
-import { useUser, UserButton } from '@clerk/nextjs'
+import { useUser, UserButton, SignOutButton } from '@clerk/nextjs'
 
 const BACKEND = 'http://127.0.0.1:8000'
 
@@ -280,10 +280,9 @@ function VoiceSessionInner() {
     <div className="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex">
       <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-stack-md shadow-sm z-40 border-r border-outline-variant">
         <div className="flex items-center gap-base mb-stack-md pt-2">
-          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>work</span>
+          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>support_agent</span>
           <div>
-            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">CareerPath</h1>
-            <p className="font-label-sm text-label-sm text-on-surface-variant">Professional Hub</p>
+            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">Career Assistance</h1>
           </div>
         </div>
 
@@ -307,7 +306,7 @@ function VoiceSessionInner() {
             </Link>
           </li>
           <li>
-            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
+            <Link href="/activity" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
               <span className="material-symbols-outlined">history</span>
               <span className="font-label-sm text-label-sm">Activity</span>
             </Link>
@@ -325,34 +324,33 @@ function VoiceSessionInner() {
             <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
             Upgrade to Pro
           </button>
-          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+          <Link href="/settings" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
             <span className="material-symbols-outlined text-[20px]">settings</span>
             Settings
           </Link>
-          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
-            <span className="material-symbols-outlined text-[20px]">logout</span>
-            Logout
-          </Link>
+          <SignOutButton redirectUrl="/">
+            <button className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+              <span className="material-symbols-outlined text-[20px]">logout</span>
+              Logout
+            </button>
+          </SignOutButton>
         </div>
       </nav>
 
       <div className="flex-1 flex flex-col lg:ml-64 min-h-screen">
         <header className="sticky top-0 z-50 flex items-center w-full px-margin h-16 bg-surface border-b border-outline-variant">
           <div className="lg:hidden">
-            <h1 className="text-headline-md font-headline-md font-bold text-primary">CareerPath</h1>
+            <h1 className="text-headline-md font-headline-md font-bold text-primary">Career Assistance</h1>
           </div>
 
           <div className="flex items-center gap-stack-sm ml-auto">
-            <button className="relative text-secondary hover:text-primary transition-colors p-1">
+            <button className="relative text-secondary hover:text-primary transition-colors p-1" aria-label="Notifications">
               <span className="material-symbols-outlined text-[22px]">notifications</span>
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-error rounded-full border-2 border-surface"></span>
-            </button>
-            <button className="text-secondary hover:text-primary transition-colors p-1">
-              <span className="material-symbols-outlined text-[22px]">help</span>
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-error text-[10px] leading-4 text-on-primary text-center border-2 border-surface">3</span>
             </button>
             <ThemeToggle isInline={true} />
             <div className="ml-1 flex items-center justify-center">
-              <UserButton afterSignOutUrl="/" />
+              <UserButton afterSignOutUrl="/" userProfileMode="modal" />
             </div>
           </div>
         </header>
@@ -457,10 +455,9 @@ function VoiceSessionInner() {
     <div className="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex">
       <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-stack-md shadow-sm z-40 border-r border-outline-variant">
         <div className="flex items-center gap-base mb-stack-md pt-2">
-          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>work</span>
+          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>support_agent</span>
           <div>
-            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">CareerPath</h1>
-            <p className="font-label-sm text-label-sm text-on-surface-variant">Professional Hub</p>
+            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">Career Assistance</h1>
           </div>
         </div>
 
@@ -484,7 +481,7 @@ function VoiceSessionInner() {
             </Link>
           </li>
           <li>
-            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
+            <Link href="/activity" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
               <span className="material-symbols-outlined">history</span>
               <span className="font-label-sm text-label-sm">Activity</span>
             </Link>
@@ -502,34 +499,33 @@ function VoiceSessionInner() {
             <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
             Upgrade to Pro
           </button>
-          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+          <Link href="/settings" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
             <span className="material-symbols-outlined text-[20px]">settings</span>
             Settings
           </Link>
-          <Link href="#" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
-            <span className="material-symbols-outlined text-[20px]">logout</span>
-            Logout
-          </Link>
+          <SignOutButton redirectUrl="/">
+            <button className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+              <span className="material-symbols-outlined text-[20px]">logout</span>
+              Logout
+            </button>
+          </SignOutButton>
         </div>
       </nav>
 
       <div className="flex-1 flex flex-col lg:ml-64 min-h-screen">
         <header className="sticky top-0 z-50 flex items-center w-full px-margin h-16 bg-surface border-b border-outline-variant">
           <div className="lg:hidden">
-            <h1 className="text-headline-md font-headline-md font-bold text-primary">CareerPath</h1>
+            <h1 className="text-headline-md font-headline-md font-bold text-primary">Career Assistance</h1>
           </div>
 
           <div className="flex items-center gap-stack-sm ml-auto">
-            <button className="relative text-secondary hover:text-primary transition-colors p-1">
+            <button className="relative text-secondary hover:text-primary transition-colors p-1" aria-label="Notifications">
               <span className="material-symbols-outlined text-[22px]">notifications</span>
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-error rounded-full border-2 border-surface"></span>
-            </button>
-            <button className="text-secondary hover:text-primary transition-colors p-1">
-              <span className="material-symbols-outlined text-[22px]">help</span>
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-error text-[10px] leading-4 text-on-primary text-center border-2 border-surface">3</span>
             </button>
             <ThemeToggle isInline={true} />
             <div className="ml-1 flex items-center justify-center">
-              <UserButton afterSignOutUrl="/" />
+              <UserButton afterSignOutUrl="/" userProfileMode="modal" />
             </div>
           </div>
         </header>
