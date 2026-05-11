@@ -1,8 +1,13 @@
 fastapi
 uvicorn
-google-generativeai
+google-genai
 python-multipart
 PyPDF2
 supabase
 python-dotenv
 sarvamai
+pymupdf
+python-docx
+scikit-learn
+sentence-transformers
+openai
