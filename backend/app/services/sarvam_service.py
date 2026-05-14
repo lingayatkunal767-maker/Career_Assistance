@@ -1,6 +1,7 @@
 import os
 import base64
 import tempfile
+from functools import lru_cache
 from app.config import settings
 
 try:
@@ -11,6 +12,7 @@ except ImportError as e:
     _sarvam_import_error = str(e)
 
 
+@lru_cache(maxsize=1)
 def _get_client():
     if SarvamAI is None:
         raise RuntimeError(f"sarvamai SDK not installed: {_sarvam_import_error}. Run: pip install sarvamai")

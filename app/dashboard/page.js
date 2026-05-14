@@ -13,6 +13,7 @@ export default function DashboardPage() {
   const [weeklyDigest, setWeeklyDigest] = useState(false)
   const [settingsError, setSettingsError] = useState('')
   const [activityFilter, setActivityFilter] = useState(null) // null = show all
+  const [profileData, setProfileData] = useState(null)
 
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
@@ -50,7 +51,20 @@ export default function DashboardPage() {
       }
     }
 
+    const loadProfile = async () => {
+      try {
+        const res = await fetch(`/api/profile?clerk_id=${encodeURIComponent(user.id)}`)
+        if (res.ok) {
+          const data = await res.json()
+          setProfileData(data)
+        }
+      } catch (err) {
+        console.error("Failed to fetch profile in dashboard:", err)
+      }
+    }
+
     loadSettings()
+    loadProfile()
   }, [isLoaded, isSignedIn, user])
 
   const persistSettings = async (nextEmailAlerts, nextWeeklyDigest) => {
@@ -345,26 +359,37 @@ export default function DashboardPage() {
               {/* === USER PROFILE CARD === */}
               <aside className="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm p-6 text-center">
                 {/* Avatar */}
-                <div className="w-20 h-20 rounded-full bg-surface-container-high mx-auto mb-4 overflow-hidden flex items-center justify-center border-2 border-outline-variant">
-                  <svg className="w-12 h-12 text-secondary" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                  </svg>
+                <div className="w-20 h-20 rounded-full mx-auto mb-4 overflow-hidden flex items-center justify-center border-2 border-surface object-cover shadow-sm bg-surface-container-high md:mt-0">
+                  {user.imageUrl ? (
+                    <img src={user.imageUrl} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <svg className="w-12 h-12 text-secondary" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                  )}
                 </div>
 
                 <h3 className="font-headline-md text-[18px] text-primary font-bold mb-0.5">
-                  {user.firstName} {user.lastName || 'User'}
+                  {profileData?.name || `${user.firstName} ${user.lastName || ''}`}
                 </h3>
-                <p className="text-[13px] text-on-surface-variant mb-4">Product Management Professional</p>
+                <p className="text-[13px] text-on-surface-variant mb-4">
+                  {profileData?.profession || 'Product Management Professional'}
+                </p>
 
                 {/* Profile completeness bar */}
                 <div className="mb-4">
-                  <div className="w-16 h-1 bg-primary rounded-full mx-auto mb-2"></div>
-                  <p className="text-[13px] text-on-surface-variant">Profile Completeness: <span className="font-semibold text-on-surface">75%</span></p>
+                  <div className="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden mb-2 max-w-[120px] mx-auto shadow-inner">
+                    <div className="bg-primary h-full transition-all duration-500 rounded-full" style={{ width: `${profileData?.profile_completeness || 75}%` }}></div>
+                  </div>
+                  <p className="text-[13px] text-on-surface-variant">Profile Completeness: <span className="font-semibold text-on-surface">{profileData?.profile_completeness || 75}%</span></p>
                 </div>
 
-                <button className="w-full border border-outline-variant text-on-surface font-label-sm text-label-sm py-2.5 rounded-xl hover:bg-surface-container-low transition-colors">
+                <Link 
+                  href="/profile"
+                  className="w-full inline-block border border-outline-variant text-on-surface font-label-sm text-label-sm py-2.5 rounded-xl hover:bg-surface-container-low transition-colors"
+                >
                   Edit Profile
-                </button>
+                </Link>
               </aside>
 
               {/* === QUICK PREFERENCES === */}

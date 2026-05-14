@@ -15,6 +15,10 @@ class InterviewSessionCreate(BaseModel):
 
 class InterviewAnswerSubmit(BaseModel):
     question_id: str
+    session_id: Optional[str] = None
+    clerk_id: Optional[str] = None
+    resume_id: Optional[str] = None
+    resume_used: Optional[bool] = None
     user_answer: str
     question_text: Optional[str] = None     # pass directly if DB not available
     expected_answer: Optional[str] = None   # pass directly if DB not available

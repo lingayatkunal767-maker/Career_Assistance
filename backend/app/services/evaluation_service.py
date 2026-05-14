@@ -45,17 +45,42 @@ async def evaluate_answer(
     topic: Optional[str] = None,
     skills: Optional[List[str]] = None,
     jd_tags: Optional[List[str]] = None,
+    resume_text: Optional[str] = None,
 ):
+    answer_tokens = _tokenize(user_answer)
+
+    resume_match_score = 0
+    if resume_text and resume_text.strip():
+        resume_tokens = _tokenize(resume_text)
+        # Derive a small "resume keyword" set from the most frequent tokens.
+        # This keeps scoring stable and avoids the resume becoming an overwhelming reference.
+        freq = {}
+        for t in resume_tokens:
+            if len(t) < 3:
+                continue
+            freq[t] = freq.get(t, 0) + 1
+        resume_keywords = [t for t, _ in sorted(freq.items(), key=lambda kv: kv[1], reverse=True)[:60]]
+        resume_set = set(resume_keywords)
+        ans_set_for_resume = set(answer_tokens)
+        overlap_resume = resume_set.intersection(ans_set_for_resume)
+        # Normalize by a capped denominator so scores are comparable across resumes.
+        denom = max(min(len(resume_set), 30), 1)
+        resume_match_score = int(round((len(overlap_resume) / denom) * 100))
+        resume_match_score = max(0, min(100, resume_match_score))
+
     if not user_answer or user_answer.strip().lower() in {"(no answer)", "(no answer recorded)", "(skipped)"}:
         return {
             "score": 0,
             "feedback": "No answer recorded. Provide a concise definition and a simple example next time.",
             "is_correct": False,
             "match_score": 0,
+            "resume_match_score": resume_match_score,
         }
 
+    # Add the question itself as a weak reference signal so scoring varies by question
+    # even when expected_answer/keywords are sparse.
     reference_tokens = _merge_reference_tokens(expected_answer, keywords, topic, skills, jd_tags)
-    answer_tokens = _tokenize(user_answer)
+    reference_tokens.extend(_tokenize(question))
 
     if not reference_tokens:
         return {
@@ -63,6 +88,7 @@ async def evaluate_answer(
             "feedback": "Answer recorded. Add more technical details and key terms to strengthen it.",
             "is_correct": len(answer_tokens) >= 4,
             "match_score": 0,
+            "resume_match_score": resume_match_score,
         }
 
     ref_set = set(reference_tokens)
@@ -102,9 +128,21 @@ async def evaluate_answer(
         else:
             feedback += "Try to be more specific and use domain keywords."
 
+    # Light resume alignment note + small bonus (never a penalty)
+    if resume_match_score > 0:
+        if resume_match_score >= 35 and len(answer_tokens) >= 5:
+            score = min(10, score + 2)
+            feedback += " Also aligned well with your resume." 
+        elif resume_match_score >= 20 and len(answer_tokens) >= 4:
+            score = min(10, score + 1)
+            feedback += " Also referenced points from your resume." 
+        else:
+            feedback += " Try referencing one concrete project/skill from your resume." 
+
     return {
         "score": score,
         "feedback": feedback,
         "is_correct": is_correct,
         "match_score": match_score,
+        "resume_match_score": resume_match_score,
     }

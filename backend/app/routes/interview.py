@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from app.schemas.base_schemas import InterviewSessionCreate, InterviewAnswerSubmit
 from app.services.question_service import generate_questions, generate_questions_from_resume, seed_question_bank
 from app.utils.pdf_parser import extract_text_from_pdf
+from app.services.interview_context import get_resume_text, set_resume_context
 import random
 import uuid
 import os
@@ -227,6 +228,13 @@ async def start_interview_with_resume(
             "resume_used": True,
         }
 
+        # Cache resume text for this session so submit-answer can score against it.
+        # Best-effort only (in-memory, per backend process).
+        try:
+            set_resume_context(session_id=session_id, clerk_id=clerk_id, resume_text=resume_text)
+        except Exception as e:
+            print(f"[Interview] Resume context cache skipped: {e}")
+
         if db_error:
             result["warning"] = "Session not saved to DB. Run fix_all_tables.sql in Supabase SQL Editor."
 
@@ -253,6 +261,8 @@ async def submit_answer(answer_data: InterviewAnswerSubmit):
     try:
         supabase = _get_supabase()
         question = None
+        resume_text = None
+        session_id = answer_data.session_id
 
         # --- Try to fetch question from DB (non-fatal) ---
         if supabase is not None:
@@ -278,6 +288,37 @@ async def submit_answer(answer_data: InterviewAnswerSubmit):
                 "skills": answer_data.skills or [],
                 "jd_tags": answer_data.jd_tags or [],
             }
+        else:
+            # If we fetched the question from DB, we can derive session_id from it.
+            session_id = session_id or question.get("session_id")
+
+        # --- Fetch resume context (best-effort) ---
+        # 1) Prefer in-memory cache populated by start-with-resume
+        resume_text = get_resume_text(session_id)
+
+        # 2) If not available, try Supabase resumes table (latest by clerk_id or explicit resume_id)
+        if not resume_text and supabase is not None:
+            try:
+                if answer_data.resume_id:
+                    q = supabase.table("resumes").select("parsed_text, clerk_id").eq("id", answer_data.resume_id)
+                    if answer_data.clerk_id:
+                        q = q.eq("clerk_id", answer_data.clerk_id)
+                    r = q.limit(1).execute()
+                    if r.data:
+                        resume_text = r.data[0].get("parsed_text")
+                elif answer_data.clerk_id:
+                    r = (
+                        supabase.table("resumes")
+                        .select("parsed_text")
+                        .eq("clerk_id", answer_data.clerk_id)
+                        .order("created_at", desc=True)
+                        .limit(1)
+                        .execute()
+                    )
+                    if r.data:
+                        resume_text = r.data[0].get("parsed_text")
+            except Exception as e:
+                print(f"[Interview] Resume fetch skipped: {e}")
 
         # --- Evaluate answer ---
         eval_result = await evaluate_answer(
@@ -288,6 +329,7 @@ async def submit_answer(answer_data: InterviewAnswerSubmit):
             topic=question.get("topic") or answer_data.topic,
             skills=question.get("skills") or answer_data.skills,
             jd_tags=question.get("jd_tags") or answer_data.jd_tags,
+            resume_text=resume_text if (answer_data.resume_used or answer_data.resume_id or resume_text) else None,
         )
 
         # --- Try to update DB (non-fatal) ---

@@ -8,8 +8,23 @@ CREATE TABLE IF NOT EXISTS public.users (
   clerk_id text UNIQUE NOT NULL,
   email text,
   name text,
+  avatar_url text,
+  profession text,
+  education text,
+  bio text,
+  phone text,
+  profile_completeness integer DEFAULT 0,
   created_at timestamp with time zone DEFAULT now()
 );
+
+-- Note: Use ALTER if the table exists
+ALTER TABLE public.users 
+  ADD COLUMN IF NOT EXISTS avatar_url text,
+  ADD COLUMN IF NOT EXISTS profession text,
+  ADD COLUMN IF NOT EXISTS education text,
+  ADD COLUMN IF NOT EXISTS bio text,
+  ADD COLUMN IF NOT EXISTS phone text,
+  ADD COLUMN IF NOT EXISTS profile_completeness integer DEFAULT 0;
 
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 

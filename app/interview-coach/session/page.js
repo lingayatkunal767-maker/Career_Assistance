@@ -8,23 +8,48 @@ import { useUser, UserButton, SignOutButton } from '@clerk/nextjs'
 
 const BACKEND = 'http://127.0.0.1:8000'
 
-// TTS: fetch WAV from backend, play it
-async function speakWithVoice(text, onEnd) {
+// TTS: fetch raw WAV from backend (/tts/stream), play it
+const _ttsBlobCache = new Map()
+const _ttsBlobCacheOrder = []
+const _MAX_TTS_CACHE = 12
+
+function _ttsKey({ text, speaker, pace, language_code }) {
+  return `${language_code}::${speaker}::${pace}::${text}`
+}
+
+async function _fetchTtsBlob({ text, speaker = 'simran', pace = 1.0, language_code = 'en-IN', signal }) {
+  const key = _ttsKey({ text, speaker, pace, language_code })
+  const hit = _ttsBlobCache.get(key)
+  if (hit) return hit
+
+  const res = await fetch(`${BACKEND}/sarvam/tts/stream`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, speaker, pace, language_code }),
+    signal,
+  })
+  if (!res.ok) throw new Error('TTS failed')
+  const blob = await res.blob()
+
+  _ttsBlobCache.set(key, blob)
+  _ttsBlobCacheOrder.push(key)
+  if (_ttsBlobCacheOrder.length > _MAX_TTS_CACHE) {
+    const oldest = _ttsBlobCacheOrder.shift()
+    if (oldest) _ttsBlobCache.delete(oldest)
+  }
+
+  return blob
+}
+
+async function speakWithVoice(text, onEnd, options = {}) {
   try {
-    const res = await fetch(`${BACKEND}/sarvam/tts`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, speaker: 'simran', pace: 1.0, language_code: 'en-IN' }),
-    })
-    if (!res.ok) throw new Error('TTS failed')
-    const { audio_base64 } = await res.json()
-    const bytes = Uint8Array.from(atob(audio_base64), c => c.charCodeAt(0))
-    const blob = new Blob([bytes], { type: 'audio/wav' })
+    const blob = await _fetchTtsBlob({ text, signal: options.signal })
     const url = URL.createObjectURL(blob)
     const audio = new Audio(url)
+    audio.preload = 'auto'
     audio.onended = () => { URL.revokeObjectURL(url); onEnd?.() }
     audio.onerror = () => { URL.revokeObjectURL(url); onEnd?.() }
-    audio.play()
+    await audio.play()
     return audio
   } catch (e) {
     console.error('TTS error:', e)
@@ -74,10 +99,44 @@ function VoiceSessionInner() {
   const audioRef     = useRef(null)
   const animRef      = useRef(null)
   const analyserRef  = useRef(null)
-  const streamRef    = useRef(null)
-  const vizStreamRef = useRef(null)
+  const micStreamRef = useRef(null)
   const audioCtxRef  = useRef(null)
   const startedRef   = useRef(false)
+  const phaseRef     = useRef('loading')
+  const endedRef     = useRef(false)
+  const ttsAbortRef  = useRef(null)
+  const submitLockRef = useRef(false)
+  const submittedKeysRef = useRef(new Set())
+
+  useEffect(() => {
+    phaseRef.current = phase
+    if (phase !== 'recording') setAudioLevel(0)
+  }, [phase])
+
+  // Cleanup microphone + audio context on unmount
+  useEffect(() => {
+    return () => {
+      try {
+        const rec = mediaRecRef.current
+        if (rec && rec.state !== 'inactive') rec.stop()
+      } catch {}
+
+      if (animRef.current) cancelAnimationFrame(animRef.current)
+      animRef.current = null
+
+      if (micStreamRef.current) {
+        micStreamRef.current.getTracks().forEach(t => t.stop())
+        micStreamRef.current = null
+      }
+
+      const ctx = audioCtxRef.current
+      if (ctx && ctx.state !== 'closed') {
+        try { ctx.close() } catch {}
+      }
+      audioCtxRef.current = null
+      analyserRef.current = null
+    }
+  }, [])
 
   // parse questions
   useEffect(() => {
@@ -98,6 +157,7 @@ function VoiceSessionInner() {
     if (phase !== 'speaking' || questions.length === 0) return
     if (startedRef.current === idx) return
     startedRef.current = idx
+    if (endedRef.current) return
 
     setTranscript('')
     setFeedback(null)
@@ -107,23 +167,76 @@ function VoiceSessionInner() {
       : `Next question. ${q.question}`
 
     setIsPlaying(true)
-    speakWithVoice(text, () => {
-      setIsPlaying(false)
-      setPhase('recording')
-    }).then(a => { audioRef.current = a })
+
+    // cancel any in-flight TTS before starting a new one
+    try { ttsAbortRef.current?.abort() } catch {}
+    const ctrl = new AbortController()
+    ttsAbortRef.current = ctrl
+
+    speakWithVoice(
+      text,
+      () => {
+        if (endedRef.current) return
+        setIsPlaying(false)
+        setPhase('recording')
+      },
+      { signal: ctrl.signal }
+    ).then(a => {
+      if (endedRef.current) {
+        try {
+          if (a?.src?.startsWith('blob:')) URL.revokeObjectURL(a.src)
+          a?.pause?.()
+        } catch {}
+        return
+      }
+      audioRef.current = a
+    })
   }, [phase, idx, questions])
 
   // recording phase: start mic + timer + visualizer
   useEffect(() => {
-    if (phase === 'recording') { startRecording(); startViz() }
-    else { stopViz() }
-    return () => { stopViz() }
+    if (phase === 'recording') { startRecording() }
   }, [phase])
+
+  async function ensureMicStream() {
+    const existing = micStreamRef.current
+    if (existing && existing.active) return existing
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    micStreamRef.current = stream
+
+    // Start audio meter once per session
+    if (!audioCtxRef.current) {
+      const Ctx = window.AudioContext || window.webkitAudioContext
+      const ctx = new Ctx()
+      audioCtxRef.current = ctx
+
+      const analyser = ctx.createAnalyser()
+      analyser.fftSize = 128
+      analyserRef.current = analyser
+
+      const source = ctx.createMediaStreamSource(stream)
+      source.connect(analyser)
+
+      const data = new Uint8Array(analyser.frequencyBinCount)
+      const tick = () => {
+        const a = analyserRef.current
+        if (!a) return
+        if (phaseRef.current === 'recording') {
+          a.getByteFrequencyData(data)
+          const avg = data.reduce((x, y) => x + y, 0) / data.length
+          setAudioLevel(Math.min(avg / 70, 1))
+        }
+        animRef.current = requestAnimationFrame(tick)
+      }
+      tick()
+    }
+
+    return stream
+  }
 
   async function startRecording() {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      streamRef.current = stream
+      const stream = await ensureMicStream()
       chunksRef.current = []
       const rec = new MediaRecorder(stream, { mimeType: 'audio/webm' })
       rec.ondataavailable = e => { if (e.data.size > 0) chunksRef.current.push(e.data) }
@@ -138,115 +251,117 @@ function VoiceSessionInner() {
       if (!rec || rec.state === 'inactive') { resolve(null); return }
       rec.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: 'audio/webm' })
-        streamRef.current?.getTracks().forEach(t => t.stop())
         resolve(blob)
       }
       rec.stop()
     })
   }
 
-  async function startViz() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      vizStreamRef.current = stream
-      const ctx = new AudioContext()
-      audioCtxRef.current = ctx
-      const analyser = ctx.createAnalyser()
-      analyser.fftSize = 128
-      analyserRef.current = analyser
-      ctx.createMediaStreamSource(stream).connect(analyser)
-      const data = new Uint8Array(analyser.frequencyBinCount)
-      const tick = () => {
-        analyser.getByteFrequencyData(data)
-        const avg = data.reduce((a, b) => a + b, 0) / data.length
-        setAudioLevel(Math.min(avg / 70, 1))
-        animRef.current = requestAnimationFrame(tick)
-      }
-      tick()
-    } catch {}
-  }
-
-  function stopViz() {
-    if (animRef.current) cancelAnimationFrame(animRef.current)
-    if (vizStreamRef.current) {
-      vizStreamRef.current.getTracks().forEach(t => t.stop())
-      vizStreamRef.current = null
-    }
-    const ctx = audioCtxRef.current
-    if (ctx && ctx.state !== 'closed') {
-      try { ctx.close() } catch {}
-    }
-    audioCtxRef.current = null
-    setAudioLevel(0)
-  }
-
   const handleSubmit = useCallback(async () => {
-    setPhase('processing')
-    audioRef.current?.pause()
-
-    const blob = await stopRecording()
     const currentQ = questions[idx]
-    let userAnswer = '(No answer recorded)'
+    const submitKey = `${idx}::${currentQ?.question_id || currentQ?.question_bank_id || currentQ?.question || ''}`
+    if (submitLockRef.current) return
+    if (submittedKeysRef.current.has(submitKey)) return
+    submitLockRef.current = true
 
-    // STT
-    if (blob && blob.size > 1000) {
-      try {
-        setTranscript('Transcribing...')
-        userAnswer = await transcribeWithVoice(blob)
-        if (userAnswer === '__stt_error__') {
-          userAnswer = '(Transcription unavailable)'
-        }
-        setTranscript(userAnswer || '(No speech detected)')
-      } catch (e) {
-        console.error('STT error:', e)
-        setTranscript('(Transcription failed)')
-      }
-    } else {
-      setTranscript('(No audio captured)')
-    }
-
-    // Evaluate via Gemini
-    let evalResult = { score: 5, feedback: 'Answer recorded.', is_correct: false, match_score: 0 }
     try {
-      const res = await fetch(`${BACKEND}/interview/submit-answer`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question_id: currentQ.question_id || currentQ.question_bank_id || sessionId || 'local',
-          question_text: currentQ.question,
-          expected_answer: currentQ.expected_answer || '',
-          keywords: currentQ.keywords || [],
-          topic: currentQ.topic || null,
-          skills: currentQ.skills || [],
-          jd_tags: currentQ.jd_tags || [],
-          user_answer: userAnswer,
-        }),
-      })
-      if (res.ok) { const d = await res.json(); if (d.score !== undefined) evalResult = d }
-    } catch {}
+      setPhase('processing')
+      audioRef.current?.pause()
 
-    const entry = {
-      question: currentQ.question,
-      answer: userAnswer,
-      score: evalResult.score ?? 5,
-      feedback: evalResult.feedback ?? '',
-      is_correct: !!evalResult.is_correct,
-      match_score: evalResult.match_score ?? 0,
+      const blob = await stopRecording()
+      let userAnswer = '(No answer recorded)'
+
+      // STT
+      if (blob && blob.size > 1000) {
+        try {
+          setTranscript('Transcribing...')
+          userAnswer = await transcribeWithVoice(blob)
+          if (userAnswer === '__stt_error__') {
+            userAnswer = '(Transcription unavailable)'
+          }
+          setTranscript(userAnswer || '(No speech detected)')
+        } catch (e) {
+          console.error('STT error:', e)
+          setTranscript('(Transcription failed)')
+        }
+      } else {
+        setTranscript('(No audio captured)')
+      }
+
+      // Evaluate answer via backend (no fake fallback scores)
+      let evalResult = null
+      let evalError = ''
+      try {
+        const res = await fetch(`${BACKEND}/interview/submit-answer`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: sessionId || null,
+            clerk_id: user?.id || null,
+            resume_used: !!resumeUsed,
+            question_id: currentQ.question_id || currentQ.question_bank_id || sessionId || 'local',
+            question_text: currentQ.question,
+            expected_answer: currentQ.expected_answer || '',
+            keywords: currentQ.keywords || [],
+            topic: currentQ.topic || null,
+            skills: currentQ.skills || [],
+            jd_tags: currentQ.jd_tags || [],
+            user_answer: userAnswer,
+          }),
+        })
+        if (!res.ok) {
+          const detail = await res.text().catch(() => '')
+          throw new Error(detail || `Backend returned ${res.status}`)
+        }
+        const d = await res.json().catch(() => null)
+        if (d && d.score !== undefined) evalResult = d
+        else throw new Error('Invalid evaluation response')
+      } catch (e) {
+        console.warn('Evaluation failed:', e)
+        evalError = 'Evaluation unavailable (backend error).'
+      }
+
+      const entry = {
+        question: currentQ.question,
+        answer: userAnswer,
+        score: evalResult?.score ?? 0,
+        feedback: evalResult?.feedback ?? evalError,
+        is_correct: !!evalResult?.is_correct,
+        match_score: evalResult?.match_score ?? 0,
+        resume_match_score: evalResult?.resume_match_score ?? null,
+        evaluated: !!evalResult,
+      }
+      setFeedback(entry)
+      setAnswers(prev => [...prev, entry])
+      submittedKeysRef.current.add(submitKey)
+      setPhase('result')
+
+      const verdict = entry.evaluated ? (entry.is_correct ? 'Correct.' : 'Incorrect.') : 'Evaluation unavailable.'
+      const resumeNote = (resumeUsed && entry.resume_match_score !== null)
+        ? ` Resume match: ${entry.resume_match_score} percent.`
+        : ''
+      const fbText = `${verdict} Score: ${entry.score} out of 10.${resumeNote} ${(entry.feedback || '').slice(0, 150)}`
+      const isLast = idx >= questions.length - 1
+      setIsPlaying(true)
+
+      try { ttsAbortRef.current?.abort() } catch {}
+      const ctrl = new AbortController()
+      ttsAbortRef.current = ctrl
+
+      speakWithVoice(
+        fbText,
+        () => {
+          if (endedRef.current) return
+          setIsPlaying(false)
+          if (isLast) { setPhase('done') }
+          else { setIdx(i => i + 1); setPhase('speaking') }
+        },
+        { signal: ctrl.signal }
+      )
+    } finally {
+      submitLockRef.current = false
     }
-    setFeedback(entry)
-    setAnswers(prev => [...prev, entry])
-    setPhase('result')
-
-    const verdict = entry.is_correct ? 'Correct.' : 'Incorrect.'
-    const fbText = `${verdict} Score: ${entry.score} out of 10. ${(entry.feedback || '').slice(0, 150)}`
-    const isLast = idx >= questions.length - 1
-    setIsPlaying(true)
-    speakWithVoice(fbText, () => {
-      setIsPlaying(false)
-      if (isLast) { setPhase('done') }
-      else { setIdx(i => i + 1); setPhase('speaking') }
-    })
-  }, [idx, questions, sessionId])
+  }, [idx, questions, sessionId, user?.id, resumeUsed])
 
   const handleSkip = useCallback(async () => {
     audioRef.current?.pause()
@@ -256,6 +371,45 @@ function VoiceSessionInner() {
     if (isLast) { setPhase('done') }
     else { setIdx(i => i + 1); setPhase('speaking') }
   }, [idx, questions])
+
+  const endInterview = useCallback(async () => {
+    endedRef.current = true
+    setIsPlaying(false)
+
+    try { ttsAbortRef.current?.abort() } catch {}
+    ttsAbortRef.current = null
+
+    try {
+      const a = audioRef.current
+      if (a) {
+        a.pause()
+        if (a.src?.startsWith('blob:')) URL.revokeObjectURL(a.src)
+        a.src = ''
+      }
+    } catch {}
+    audioRef.current = null
+
+    try { await stopRecording() } catch {}
+
+    if (animRef.current) cancelAnimationFrame(animRef.current)
+    animRef.current = null
+
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach(t => t.stop())
+      micStreamRef.current = null
+    }
+
+    const ctx = audioCtxRef.current
+    if (ctx && ctx.state !== 'closed') {
+      try { await ctx.close() } catch {}
+    }
+    audioCtxRef.current = null
+    analyserRef.current = null
+    setAudioLevel(0)
+
+    // End the session immediately (shows summary with collected answers)
+    setPhase('done')
+  }, [])
 
   if (!isLoaded || !isSignedIn) return null
   if (error) return (
@@ -395,10 +549,10 @@ function VoiceSessionInner() {
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <p className="text-[15px] font-semibold text-on-surface flex-1">Q{i + 1}. {a.question}</p>
                     <div className="flex items-center gap-2">
-                      <span className={`text-[12px] px-2 py-1 rounded-full border ${a.is_correct ? 'text-primary border-primary/30' : 'text-on-surface-variant border-outline-variant'}`}>
-                        {a.is_correct ? 'Strong' : 'Needs work'}
+                      <span className={`text-[12px] px-2 py-1 rounded-full border ${a.evaluated ? (a.is_correct ? 'text-primary border-primary/30' : 'text-on-surface-variant border-outline-variant') : 'text-on-surface-variant border-outline-variant'}`}>
+                        {a.evaluated ? (a.is_correct ? 'Strong' : 'Needs work') : 'Not scored'}
                       </span>
-                      <span className="text-[14px] font-semibold text-primary">{a.score}/10</span>
+                      <span className="text-[14px] font-semibold text-primary">{a.evaluated ? `${a.score}/10` : '--/10'}</span>
                     </div>
                   </div>
                   <div className="bg-surface rounded-xl border border-outline-variant p-3 mb-3">
@@ -604,9 +758,12 @@ function VoiceSessionInner() {
                   <div className="mt-4 rounded-xl border border-outline-variant bg-surface-container-low p-4">
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-[12px] text-on-surface-variant uppercase tracking-wider">Interviewer Feedback</p>
-                      <span className="text-[14px] font-semibold text-primary">{feedback.score}/10</span>
+                      <span className="text-[14px] font-semibold text-primary">{feedback.evaluated ? `${feedback.score}/10` : '--/10'}</span>
                     </div>
                     <p className="text-[14px] text-on-surface">{feedback.feedback}</p>
+                    {resumeUsed && feedback.resume_match_score !== null && (
+                      <p className="text-[12px] text-on-surface-variant mt-2">Resume match: {feedback.resume_match_score}%</p>
+                    )}
                   </div>
                 )}
 
@@ -619,6 +776,17 @@ function VoiceSessionInner() {
                   {(isRecording || isSpeaking) && (
                     <button onClick={handleSkip} className="px-5 py-3 rounded-xl border border-outline-variant text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low transition-colors">
                       Skip Question
+                    </button>
+                  )}
+
+                  {(isRecording || isSpeaking || isProcessing || isResult) && (
+                    <button
+                      onClick={endInterview}
+                      className="px-5 py-3 rounded-xl border border-outline-variant text-on-surface font-label-sm text-label-sm hover:bg-surface-container-low transition-colors flex items-center gap-2"
+                      aria-label="End interview"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">stop_circle</span>
+                      End Interview
                     </button>
                   )}
                 </div>
