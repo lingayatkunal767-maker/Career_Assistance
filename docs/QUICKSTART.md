@@ -3,10 +3,18 @@
 ## 1) Install Frontend Dependencies
 
 ```bash
+cd frontend
 npm install
 ```
 
 ## 2) Start Frontend
+
+```bash
+cd frontend
+npm run dev
+```
+
+Or from the repo root:
 
 ```bash
 npm run dev
@@ -19,7 +27,7 @@ Open http://localhost:3000
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+python run.py
 ```
 
 ## 4) Configure Environment Variables

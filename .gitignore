@@ -5,6 +5,7 @@ node_modules/
 
 # Next.js build output
 /.next/
+.next/
 /out/
 
 # Production build
@@ -32,9 +33,15 @@ Thumbs.db
 *.swp
 *.swo
 
+# Python
+.venv/
+
 # Vercel
 .vercel
 
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local backups (repo re-org safety copies)
+legacy_frontend_root/

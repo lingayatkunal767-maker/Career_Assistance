@@ -37,6 +37,33 @@ def _merge_reference_tokens(
     return ref
 
 
+def _count_keyword_hits(keywords: List[str], text: str) -> List[str]:
+    if not keywords or not text:
+        return []
+
+    hits = []
+    for kw in keywords:
+        if not kw:
+            continue
+        escaped = re.escape(str(kw).strip())
+        if not escaped:
+            continue
+        # Match whole token/phrase boundaries, including skills like "c++".
+        pattern = rf"(?<![a-z0-9]){escaped}(?![a-z0-9])"
+        if re.search(pattern, text, flags=re.IGNORECASE):
+            hits.append(str(kw))
+    # Deduplicate while preserving order
+    seen = set()
+    unique = []
+    for h in hits:
+        key = h.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(h)
+    return unique
+
+
 async def evaluate_answer(
     question: str,
     expected_answer: str,
@@ -46,24 +73,31 @@ async def evaluate_answer(
     skills: Optional[List[str]] = None,
     jd_tags: Optional[List[str]] = None,
     resume_text: Optional[str] = None,
+    resume_keywords: Optional[List[str]] = None,
 ):
     answer_tokens = _tokenize(user_answer)
 
     resume_match_score = 0
-    if resume_text and resume_text.strip():
+    resume_hits: List[str] = []
+
+    # Primary mode: match extracted resume skills/keywords directly against the STT transcript.
+    if resume_keywords:
+        resume_hits = _count_keyword_hits(resume_keywords, user_answer or "")
+        # Cap denominator so 1-3 skill mentions meaningfully change the score.
+        denom = max(min(len(resume_keywords), 10), 1)
+        resume_match_score = int(round((len(resume_hits) / denom) * 100))
+        resume_match_score = max(0, min(100, resume_match_score))
+    elif resume_text and resume_text.strip():
+        # Fallback: approximate keywords from resume text if skills aren't available.
         resume_tokens = _tokenize(resume_text)
-        # Derive a small "resume keyword" set from the most frequent tokens.
-        # This keeps scoring stable and avoids the resume becoming an overwhelming reference.
         freq = {}
         for t in resume_tokens:
             if len(t) < 3:
                 continue
             freq[t] = freq.get(t, 0) + 1
-        resume_keywords = [t for t, _ in sorted(freq.items(), key=lambda kv: kv[1], reverse=True)[:60]]
-        resume_set = set(resume_keywords)
-        ans_set_for_resume = set(answer_tokens)
-        overlap_resume = resume_set.intersection(ans_set_for_resume)
-        # Normalize by a capped denominator so scores are comparable across resumes.
+        top_tokens = [t for t, _ in sorted(freq.items(), key=lambda kv: kv[1], reverse=True)[:60]]
+        resume_set = set(top_tokens)
+        overlap_resume = resume_set.intersection(set(answer_tokens))
         denom = max(min(len(resume_set), 30), 1)
         resume_match_score = int(round((len(overlap_resume) / denom) * 100))
         resume_match_score = max(0, min(100, resume_match_score))
@@ -105,14 +139,30 @@ async def evaluate_answer(
             keyword_tokens.update(_tokenize(kw))
         keyword_hit = len(keyword_tokens.intersection(ans_set)) > 0
 
-    is_correct = match_ratio >= 0.2 or keyword_hit
-    if len(answer_tokens) < 3:
-        is_correct = False
+    # Answer quality signal (helps avoid lots of ties when rounding to /10)
+    quality = min(len(answer_tokens) / 40, 1.0)
+    if re.search(r"\b\d+(?:\.\d+)?\b", user_answer or ""):
+        quality = min(1.0, quality + 0.10)
+    if re.search(r"\b(situation|task|action|result)\b", user_answer or "", flags=re.IGNORECASE):
+        quality = min(1.0, quality + 0.10)
+    quality_pct = int(round(quality * 100))
 
-    raw_score = int(round(match_ratio * 10))
-    if keyword_hit and raw_score < 4:
-        raw_score = 4
-    score = max(0, min(10, raw_score))
+    ref_pct = int(round(match_ratio * 100))
+
+    # Score is computed from real overlap:
+    # - reference match (question/expected/keywords)
+    # - resume keyword match (skills extracted from resume)
+    # - quality (length + structure/metrics)
+    if resume_keywords or (resume_text and resume_text.strip()):
+        # Resume-first scoring: primarily based on resume keyword overlap with STT transcript.
+        total_pct = (0.75 * resume_match_score) + (0.15 * ref_pct) + (0.10 * quality_pct)
+    else:
+        total_pct = (0.80 * ref_pct) + (0.20 * quality_pct)
+
+    score = int(round(total_pct / 10))
+    score = max(0, min(10, score))
+
+    is_correct = (ref_pct >= 20 or resume_match_score >= 25) and len(answer_tokens) >= 4
 
     missing_terms = [t for t in sorted(ref_set) if t not in overlap][:4]
     if is_correct:
@@ -128,16 +178,14 @@ async def evaluate_answer(
         else:
             feedback += "Try to be more specific and use domain keywords."
 
-    # Light resume alignment note + small bonus (never a penalty)
-    if resume_match_score > 0:
-        if resume_match_score >= 35 and len(answer_tokens) >= 5:
-            score = min(10, score + 2)
-            feedback += " Also aligned well with your resume." 
-        elif resume_match_score >= 20 and len(answer_tokens) >= 4:
-            score = min(10, score + 1)
-            feedback += " Also referenced points from your resume." 
+    if resume_keywords or (resume_text and resume_text.strip()):
+        if resume_hits:
+            shown = ", ".join(resume_hits[:4])
+            feedback += f" Resume keywords mentioned: {shown}."
         else:
-            feedback += " Try referencing one concrete project/skill from your resume." 
+            suggestions = ", ".join((resume_keywords or [])[:4])
+            if suggestions:
+                feedback += f" Try mentioning resume skills like: {suggestions}."
 
     return {
         "score": score,
@@ -145,4 +193,5 @@ async def evaluate_answer(
         "is_correct": is_correct,
         "match_score": match_score,
         "resume_match_score": resume_match_score,
+        "resume_keyword_hits": resume_hits[:8],
     }

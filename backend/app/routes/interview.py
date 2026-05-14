@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from app.schemas.base_schemas import InterviewSessionCreate, InterviewAnswerSubmit
 from app.services.question_service import generate_questions, generate_questions_from_resume, seed_question_bank
+from app.services.skill_extractor import extract_skills
 from app.utils.pdf_parser import extract_text_from_pdf
-from app.services.interview_context import get_resume_text, set_resume_context
+from app.services.interview_context import get_resume_keywords, get_resume_text, set_resume_context
 import random
 import uuid
 import os
@@ -152,6 +153,7 @@ async def start_interview_with_resume(
             shutil.copyfileobj(resume.file, buffer)
 
         resume_text = extract_text_from_pdf(file_path)
+        resume_keywords = extract_skills(resume_text or "")
 
         # --- Try to persist session to DB (non-fatal) ---
         if supabase is not None:
@@ -231,9 +233,26 @@ async def start_interview_with_resume(
         # Cache resume text for this session so submit-answer can score against it.
         # Best-effort only (in-memory, per backend process).
         try:
-            set_resume_context(session_id=session_id, clerk_id=clerk_id, resume_text=resume_text)
+            set_resume_context(
+                session_id=session_id,
+                clerk_id=clerk_id,
+                resume_text=resume_text,
+                resume_keywords=resume_keywords,
+            )
         except Exception as e:
             print(f"[Interview] Resume context cache skipped: {e}")
+
+        # Persist resume text + extracted skills to Supabase (best-effort).
+        # This makes scoring work even if the in-memory cache is lost.
+        if supabase is not None and resume_text:
+            try:
+                supabase.table("resumes").insert({
+                    "clerk_id": clerk_id,
+                    "parsed_text": resume_text,
+                    "skills_extracted": resume_keywords,
+                }).execute()
+            except Exception as e:
+                print(f"[Interview] Resume DB insert skipped: {e}")
 
         if db_error:
             result["warning"] = "Session not saved to DB. Run fix_all_tables.sql in Supabase SQL Editor."
@@ -262,6 +281,7 @@ async def submit_answer(answer_data: InterviewAnswerSubmit):
         supabase = _get_supabase()
         question = None
         resume_text = None
+        resume_keywords = []
         session_id = answer_data.session_id
 
         # --- Try to fetch question from DB (non-fatal) ---
@@ -295,28 +315,35 @@ async def submit_answer(answer_data: InterviewAnswerSubmit):
         # --- Fetch resume context (best-effort) ---
         # 1) Prefer in-memory cache populated by start-with-resume
         resume_text = get_resume_text(session_id)
+        resume_keywords = get_resume_keywords(session_id)
 
         # 2) If not available, try Supabase resumes table (latest by clerk_id or explicit resume_id)
-        if not resume_text and supabase is not None:
+        if (not resume_text or not resume_keywords) and supabase is not None:
             try:
                 if answer_data.resume_id:
-                    q = supabase.table("resumes").select("parsed_text, clerk_id").eq("id", answer_data.resume_id)
+                    q = (
+                        supabase.table("resumes")
+                        .select("parsed_text, skills_extracted, clerk_id")
+                        .eq("id", answer_data.resume_id)
+                    )
                     if answer_data.clerk_id:
                         q = q.eq("clerk_id", answer_data.clerk_id)
                     r = q.limit(1).execute()
                     if r.data:
-                        resume_text = r.data[0].get("parsed_text")
+                        resume_text = resume_text or r.data[0].get("parsed_text")
+                        resume_keywords = resume_keywords or (r.data[0].get("skills_extracted") or [])
                 elif answer_data.clerk_id:
                     r = (
                         supabase.table("resumes")
-                        .select("parsed_text")
+                        .select("parsed_text, skills_extracted")
                         .eq("clerk_id", answer_data.clerk_id)
                         .order("created_at", desc=True)
                         .limit(1)
                         .execute()
                     )
                     if r.data:
-                        resume_text = r.data[0].get("parsed_text")
+                        resume_text = resume_text or r.data[0].get("parsed_text")
+                        resume_keywords = resume_keywords or (r.data[0].get("skills_extracted") or [])
             except Exception as e:
                 print(f"[Interview] Resume fetch skipped: {e}")
 
@@ -330,6 +357,7 @@ async def submit_answer(answer_data: InterviewAnswerSubmit):
             skills=question.get("skills") or answer_data.skills,
             jd_tags=question.get("jd_tags") or answer_data.jd_tags,
             resume_text=resume_text if (answer_data.resume_used or answer_data.resume_id or resume_text) else None,
+            resume_keywords=resume_keywords or None,
         )
 
         # --- Try to update DB (non-fatal) ---

@@ -23,7 +23,14 @@ A career assistance platform that combines a Next.js frontend with a FastAPI bac
 ### Frontend
 
 ```bash
+cd frontend
 npm install
+npm run dev
+```
+
+Or from the repo root:
+
+```bash
 npm run dev
 ```
 
@@ -34,7 +41,7 @@ Open http://localhost:3000
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+python run.py
 ```
 
 Set required environment variables in your local `.env` files:
@@ -46,26 +53,24 @@ Set required environment variables in your local `.env` files:
 - Interview question bank: `backend/datasets/interview_question_bank.json`
 - Supabase migrations: `supabase/migrations/`
 
+## Repo Structure
+
+- `frontend/` - Next.js app (App Router)
+- `backend/` - FastAPI app
+- `supabase/` - database schema + migrations
+- `docs/` - quickstart/reference docs
+- `legacy_frontend_root/` - backup of the previous root frontend layout
+
 ## Interview Scoring Logic (0-10)
 
-The interview answer score is based on keyword overlap between the user answer and the reference content (expected answer + keywords + topic + skills + JD tags). Implementation lives in [backend/app/services/evaluation_service.py](backend/app/services/evaluation_service.py).
+Interview scoring is deterministic and based on real overlap signals from the speech-to-text transcript. Implementation lives in [backend/app/services/evaluation_service.py](backend/app/services/evaluation_service.py).
 
-- The answer and reference are tokenized (lowercased, punctuation removed, stopwords removed).
-- Match ratio is computed as $\frac{|overlap|}{|reference|}$.
-- Score is $round(match\_ratio \times 10)$, clamped to 0-10.
-- If any keyword matches, the score is bumped to at least 4 (unless the answer is too short).
-- Answers shorter than 3 tokens are marked incorrect.
-- If reference tokens are empty, the score defaults to 5.
-
-**Examples (4 matched keywords):**
-- Total reference keywords = 10 → score = round(4/10 × 10) = 4/10
-- Total reference keywords = 8 → score = round(4/8 × 10) = 5/10
-- Total reference keywords = 5 → score = round(4/5 × 10) = 8/10
-- If at least 1 keyword matches, the score will not drop below 4 (unless the answer is too short).
+- Tokens are normalized (lowercased, punctuation removed, stopwords removed).
+- `match_score` is computed from overlap between answer tokens and reference tokens (expected answer + keywords + topic + skills + JD tags + question).
+- If a resume is used, `resume_match_score` is computed from how many extracted resume skills/keywords appear in the transcript.
+- Final score is computed from a weighted mix of reference overlap, resume overlap (when available), and an answer-quality signal.
 
 ## Documentation
 
-- Quick start: [QUICKSTART.md](QUICKSTART.md)
-- Project structure: [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)
-- Testing guide: [TESTING.md](TESTING.md)
-- Deployment: [DEPLOYMENT.md](DEPLOYMENT.md)
+- Quick start: [docs/QUICKSTART.md](docs/QUICKSTART.md)
+- Quick reference: [docs/QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md)

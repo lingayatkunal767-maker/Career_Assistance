@@ -367,7 +367,16 @@ function VoiceSessionInner() {
     audioRef.current?.pause()
     await stopRecording()
     const isLast = idx >= questions.length - 1
-    setAnswers(prev => [...prev, { question: questions[idx]?.question || '', answer: '(Skipped)', score: 0, feedback: 'Skipped.' }])
+    setAnswers(prev => [...prev, {
+      question: questions[idx]?.question || '',
+      answer: '(Skipped)',
+      score: 0,
+      feedback: 'Skipped.',
+      is_correct: false,
+      match_score: 0,
+      resume_match_score: null,
+      evaluated: false,
+    }])
     if (isLast) { setPhase('done') }
     else { setIdx(i => i + 1); setPhase('speaking') }
   }, [idx, questions])
