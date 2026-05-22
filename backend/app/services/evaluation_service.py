@@ -1,6 +1,6 @@
 import re
 from typing import List, Optional
-
+from app.services.gemini_service import generate_json_response
 
 STOPWORDS = {
     "the", "a", "an", "and", "or", "to", "of", "in", "on", "for", "is", "are", "was",
@@ -8,14 +8,12 @@ STOPWORDS = {
     "using", "use", "used", "into", "through", "your", "their", "its", "about", "what",
 }
 
-
 def _tokenize(text: str) -> List[str]:
     if not text:
         return []
     clean = re.sub(r"[^a-z0-9\s]", " ", text.lower())
     tokens = [t for t in clean.split() if t and t not in STOPWORDS]
     return tokens
-
 
 def _merge_reference_tokens(
     expected_answer: str,
@@ -36,7 +34,6 @@ def _merge_reference_tokens(
         ref.extend(_tokenize(tag))
     return ref
 
-
 def _count_keyword_hits(keywords: List[str], text: str) -> List[str]:
     if not keywords or not text:
         return []
@@ -48,11 +45,9 @@ def _count_keyword_hits(keywords: List[str], text: str) -> List[str]:
         escaped = re.escape(str(kw).strip())
         if not escaped:
             continue
-        # Match whole token/phrase boundaries, including skills like "c++".
         pattern = rf"(?<![a-z0-9]){escaped}(?![a-z0-9])"
         if re.search(pattern, text, flags=re.IGNORECASE):
             hits.append(str(kw))
-    # Deduplicate while preserving order
     seen = set()
     unique = []
     for h in hits:
@@ -62,7 +57,6 @@ def _count_keyword_hits(keywords: List[str], text: str) -> List[str]:
         seen.add(key)
         unique.append(h)
     return unique
-
 
 async def evaluate_answer(
     question: str,
@@ -75,123 +69,63 @@ async def evaluate_answer(
     resume_text: Optional[str] = None,
     resume_keywords: Optional[List[str]] = None,
 ):
-    answer_tokens = _tokenize(user_answer)
-
-    resume_match_score = 0
-    resume_hits: List[str] = []
-
-    # Primary mode: match extracted resume skills/keywords directly against the STT transcript.
-    if resume_keywords:
-        resume_hits = _count_keyword_hits(resume_keywords, user_answer or "")
-        # Cap denominator so 1-3 skill mentions meaningfully change the score.
-        denom = max(min(len(resume_keywords), 10), 1)
-        resume_match_score = int(round((len(resume_hits) / denom) * 100))
-        resume_match_score = max(0, min(100, resume_match_score))
-    elif resume_text and resume_text.strip():
-        # Fallback: approximate keywords from resume text if skills aren't available.
-        resume_tokens = _tokenize(resume_text)
-        freq = {}
-        for t in resume_tokens:
-            if len(t) < 3:
-                continue
-            freq[t] = freq.get(t, 0) + 1
-        top_tokens = [t for t, _ in sorted(freq.items(), key=lambda kv: kv[1], reverse=True)[:60]]
-        resume_set = set(top_tokens)
-        overlap_resume = resume_set.intersection(set(answer_tokens))
-        denom = max(min(len(resume_set), 30), 1)
-        resume_match_score = int(round((len(overlap_resume) / denom) * 100))
-        resume_match_score = max(0, min(100, resume_match_score))
-
     if not user_answer or user_answer.strip().lower() in {"(no answer)", "(no answer recorded)", "(skipped)"}:
         return {
             "score": 0,
-            "feedback": "No answer recorded. Provide a concise definition and a simple example next time.",
+            "feedback": "No answer recorded. Try to provide a concise definition and practical example next time.",
+            "correct_answer": expected_answer or "A detailed explanation addressing the core topic.",
             "is_correct": False,
             "match_score": 0,
-            "resume_match_score": resume_match_score,
+            "resume_match_score": 0,
+            "resume_keyword_hits": []
         }
 
-    # Add the question itself as a weak reference signal so scoring varies by question
-    # even when expected_answer/keywords are sparse.
-    reference_tokens = _merge_reference_tokens(expected_answer, keywords, topic, skills, jd_tags)
-    reference_tokens.extend(_tokenize(question))
+    prompt = f"""You are an expert AI Interviewer and Technical Coach evaluating a candidate's answer to an interview question.
+You need to generate a score (0 to 10), detailed constructive feedback on where to improve, and a comprehensive correct answer.
 
-    if not reference_tokens:
+Question: "{question}"
+Candidate's Answer: "{user_answer}"
+Expected Core Points: {expected_answer if expected_answer else "Not provided (use your expertise)."}
+"""
+    if keywords:
+        prompt += f"\nTarget Keywords: {', '.join(keywords)}"
+    if resume_keywords:
+        prompt += f"\nCandidate's Known Skills/Keywords from Resume: {', '.join(resume_keywords)}\nCheck if they leveraged these."
+
+    prompt += """
+Based on the answer, provide an evaluation strictly matching this JSON schema:
+{
+  "score": <integer from 0 to 10 based on answer quality, correctness, and completeness>,
+  "feedback": "<string: Provide constructive technical feedback focusing on what to improve, what was missed, and how the candidate can structure their answer better>",
+  "is_correct": <boolean: true if the answer is fundamentally solid and answers the question well, false otherwise>,
+  "correct_answer": "<string: Give an ideal, well-structured example correct answer so the candidate can learn. Write it in first person suitable for an interview>",
+  "resume_keyword_hits": [<list of strings: extracted skills or keywords from their answer that match their resume/expected keywords>]
+}
+Return ONLY valid JSON.
+"""
+
+    response = await generate_json_response(prompt)
+
+    if "error" in response:
         return {
             "score": 5,
-            "feedback": "Answer recorded. Add more technical details and key terms to strengthen it.",
-            "is_correct": len(answer_tokens) >= 4,
-            "match_score": 0,
-            "resume_match_score": resume_match_score,
+            "feedback": f"Feedback unavailable due to AI Evaluation error: {response['error']}",
+            "correct_answer": expected_answer or "An ideal answer would cover the essential points clearly.",
+            "is_correct": len(user_answer.split()) > 10,
+            "match_score": 50,
+            "resume_match_score": 50,
+            "resume_keyword_hits": []
         }
 
-    ref_set = set(reference_tokens)
-    ans_set = set(answer_tokens)
-    overlap = ref_set.intersection(ans_set)
-
-    match_ratio = len(overlap) / max(len(ref_set), 1)
-    match_score = int(round(match_ratio * 100))
-
-    keyword_hit = False
-    if keywords:
-        keyword_tokens = set()
-        for kw in keywords:
-            keyword_tokens.update(_tokenize(kw))
-        keyword_hit = len(keyword_tokens.intersection(ans_set)) > 0
-
-    # Answer quality signal (helps avoid lots of ties when rounding to /10)
-    quality = min(len(answer_tokens) / 40, 1.0)
-    if re.search(r"\b\d+(?:\.\d+)?\b", user_answer or ""):
-        quality = min(1.0, quality + 0.10)
-    if re.search(r"\b(situation|task|action|result)\b", user_answer or "", flags=re.IGNORECASE):
-        quality = min(1.0, quality + 0.10)
-    quality_pct = int(round(quality * 100))
-
-    ref_pct = int(round(match_ratio * 100))
-
-    # Score is computed from real overlap:
-    # - reference match (question/expected/keywords)
-    # - resume keyword match (skills extracted from resume)
-    # - quality (length + structure/metrics)
-    if resume_keywords or (resume_text and resume_text.strip()):
-        # Resume-first scoring: primarily based on resume keyword overlap with STT transcript.
-        total_pct = (0.75 * resume_match_score) + (0.15 * ref_pct) + (0.10 * quality_pct)
-    else:
-        total_pct = (0.80 * ref_pct) + (0.20 * quality_pct)
-
-    score = int(round(total_pct / 10))
-    score = max(0, min(10, score))
-
-    is_correct = (ref_pct >= 20 or resume_match_score >= 25) and len(answer_tokens) >= 4
-
-    missing_terms = [t for t in sorted(ref_set) if t not in overlap][:4]
-    if is_correct:
-        feedback = "Good coverage of key concepts. "
-        if missing_terms:
-            feedback += f"Consider adding: {', '.join(missing_terms)}."
-        else:
-            feedback += "Your answer matched the expected points well."
-    else:
-        feedback = "Answer missed key concepts. "
-        if missing_terms:
-            feedback += f"Include terms like: {', '.join(missing_terms)}."
-        else:
-            feedback += "Try to be more specific and use domain keywords."
-
-    if resume_keywords or (resume_text and resume_text.strip()):
-        if resume_hits:
-            shown = ", ".join(resume_hits[:4])
-            feedback += f" Resume keywords mentioned: {shown}."
-        else:
-            suggestions = ", ".join((resume_keywords or [])[:4])
-            if suggestions:
-                feedback += f" Try mentioning resume skills like: {suggestions}."
-
+    raw_score = response.get("score", 0)
+    score_out_of_10 = int(raw_score) if isinstance(raw_score, (int, float)) or (isinstance(raw_score, str) and raw_score.isdigit()) else 0
+    
     return {
-        "score": score,
-        "feedback": feedback,
-        "is_correct": is_correct,
-        "match_score": match_score,
-        "resume_match_score": resume_match_score,
-        "resume_keyword_hits": resume_hits[:8],
+        "score": score_out_of_10,
+        "feedback": response.get("feedback", "No specific feedback provided."),
+        "correct_answer": response.get("correct_answer", expected_answer),
+        "is_correct": response.get("is_correct", False),
+        "match_score": score_out_of_10 * 10,
+        "resume_match_score": 0,
+        "resume_keyword_hits": response.get("resume_keyword_hits", []),
     }

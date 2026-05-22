@@ -1,8 +1,12 @@
 import os
 import base64
 import tempfile
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from app.config import settings
+
+_sarvam_executor = ThreadPoolExecutor(max_workers=4)
 
 try:
     from sarvamai import SarvamAI
@@ -99,3 +103,33 @@ def speech_to_text(audio_bytes: bytes, language_code: str = "en-IN", filename: s
             os.unlink(tmp_path)
         except Exception:
             pass
+
+
+# ---------------------------------------------------------------------------
+# Async wrappers – run blocking SDK calls in a thread pool so they don't
+# block FastAPI's event loop and cause the interview to "hang".
+# ---------------------------------------------------------------------------
+
+async def async_text_to_speech(
+    text: str,
+    speaker: str = "simran",
+    pace: float = 1.0,
+    language_code: str = "en-IN",
+) -> bytes:
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(
+        _sarvam_executor,
+        lambda: text_to_speech(text, speaker, pace, language_code),
+    )
+
+
+async def async_speech_to_text(
+    audio_bytes: bytes,
+    language_code: str = "en-IN",
+    filename: str = "",
+) -> str:
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(
+        _sarvam_executor,
+        lambda: speech_to_text(audio_bytes, language_code, filename),
+    )

@@ -6,7 +6,7 @@ import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
 import { useUser, UserButton, SignOutButton } from '@clerk/nextjs'
 
-const BACKEND = 'http://127.0.0.1:8000'
+const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'
 
 // TTS: fetch raw WAV from backend (/tts/stream), play it
 const _ttsBlobCache = new Map()
@@ -22,23 +22,47 @@ async function _fetchTtsBlob({ text, speaker = 'simran', pace = 1.0, language_co
   const hit = _ttsBlobCache.get(key)
   if (hit) return hit
 
-  const res = await fetch(`${BACKEND}/sarvam/tts/stream`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, speaker, pace, language_code }),
-    signal,
-  })
-  if (!res.ok) throw new Error('TTS failed')
-  const blob = await res.blob()
+  // 10-second timeout prevents the interview from hanging if TTS is slow
+  const localCtrl = new AbortController()
+  const timeout = setTimeout(() => localCtrl.abort(), 10000)
+  const mergedSignal = signal || localCtrl.signal
 
-  _ttsBlobCache.set(key, blob)
-  _ttsBlobCacheOrder.push(key)
-  if (_ttsBlobCacheOrder.length > _MAX_TTS_CACHE) {
-    const oldest = _ttsBlobCacheOrder.shift()
-    if (oldest) _ttsBlobCache.delete(oldest)
+  try {
+    const res = await fetch(`${BACKEND}/sarvam/tts/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, speaker, pace, language_code }),
+      signal: mergedSignal,
+    })
+    clearTimeout(timeout)
+    if (!res.ok) throw new Error('TTS failed')
+    const blob = await res.blob()
+
+    _ttsBlobCache.set(key, blob)
+    _ttsBlobCacheOrder.push(key)
+    if (_ttsBlobCacheOrder.length > _MAX_TTS_CACHE) {
+      const oldest = _ttsBlobCacheOrder.shift()
+      if (oldest) _ttsBlobCache.delete(oldest)
+    }
+
+    return blob
+  } catch (e) {
+    clearTimeout(timeout)
+    throw e
   }
+}
 
-  return blob
+// Browser SpeechSynthesis fallback — used when Sarvam TTS fails or times out
+function _speakBrowser(text, onEnd) {
+  if (typeof window === 'undefined' || !window.speechSynthesis) { onEnd?.(); return null }
+  window.speechSynthesis.cancel()
+  const utt = new SpeechSynthesisUtterance(text)
+  utt.rate = 1.0
+  utt.pitch = 1.0
+  utt.onend = () => onEnd?.()
+  utt.onerror = () => onEnd?.()
+  window.speechSynthesis.speak(utt)
+  return utt
 }
 
 async function speakWithVoice(text, onEnd, options = {}) {
@@ -52,8 +76,10 @@ async function speakWithVoice(text, onEnd, options = {}) {
     await audio.play()
     return audio
   } catch (e) {
-    console.error('TTS error:', e)
-    onEnd?.()
+    if (e?.name === 'AbortError') { onEnd?.(); return null }
+    console.warn('Sarvam TTS unavailable, using browser speech synthesis:', e.message)
+    // Fallback: use browser built-in speech so session never gets stuck
+    _speakBrowser(text, onEnd)
     return null
   }
 }
@@ -326,6 +352,7 @@ function VoiceSessionInner() {
         answer: userAnswer,
         score: evalResult?.score ?? 0,
         feedback: evalResult?.feedback ?? evalError,
+        correct_answer: evalResult?.correct_answer ?? null,
         is_correct: !!evalResult?.is_correct,
         match_score: evalResult?.match_score ?? 0,
         resume_match_score: evalResult?.resume_match_score ?? null,
@@ -571,6 +598,12 @@ function VoiceSessionInner() {
                   <div className="bg-surface-container-low rounded-xl border border-outline-variant p-3">
                     <p className="text-[11px] text-on-surface-variant uppercase tracking-wider mb-1">Feedback</p>
                     <p className="text-[14px] text-on-surface">{a.feedback}</p>
+                    {a.correct_answer && (
+                      <div className="mt-3 pt-3 border-t border-outline-variant">
+                        <p className="text-[11px] text-primary uppercase tracking-wider mb-1">Ideal Answer Example</p>
+                        <p className="text-[14px] text-on-surface">{a.correct_answer}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -769,7 +802,13 @@ function VoiceSessionInner() {
                       <p className="text-[12px] text-on-surface-variant uppercase tracking-wider">Interviewer Feedback</p>
                       <span className="text-[14px] font-semibold text-primary">{feedback.evaluated ? `${feedback.score}/10` : '--/10'}</span>
                     </div>
-                    <p className="text-[14px] text-on-surface">{feedback.feedback}</p>
+                    <p className="text-[14px] text-on-surface mb-2">{feedback.feedback}</p>
+                    {feedback.correct_answer && (
+                      <div className="mt-3 pt-3 border-t border-outline-variant">
+                        <p className="text-[11px] text-primary uppercase tracking-wider mb-1">Ideal Answer Example</p>
+                        <p className="text-[14px] text-on-surface italic">{feedback.correct_answer}</p>
+                      </div>
+                    )}
                     {resumeUsed && feedback.resume_match_score !== null && (
                       <p className="text-[12px] text-on-surface-variant mt-2">Resume match: {feedback.resume_match_score}%</p>
                     )}

@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('.next',{ recursive:true, force:true })\"",
-    "dev": "next dev",
+    "dev": "cross-env NODE_OPTIONS=--max-http-header-size=32768 next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "cross-env NODE_OPTIONS=--max-http-header-size=32768 next start"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.3.2",
@@ -23,6 +23,9 @@
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/forms": "^0.5.11",
     "autoprefixer": "^10.5.0",
+    "cross-env": "^10.1.0",
+    "eslint": "9.39.4",
+    "eslint-config-next": "16.2.6",
     "postcss": "^8.5.14",
     "tailwindcss": "^3.4.19"
   }

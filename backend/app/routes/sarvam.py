@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from fastapi.responses import Response
 from pydantic import BaseModel
 from typing import Optional
-from app.services.sarvam_service import text_to_speech, speech_to_text
+from app.services.sarvam_service import async_text_to_speech, async_speech_to_text
 
 router = APIRouter(prefix="/sarvam", tags=["sarvam"])
 
@@ -21,7 +21,7 @@ async def tts_endpoint(body: TTSRequest):
     Returns WAV audio as base64 JSON so the browser can play it directly.
     """
     try:
-        audio_bytes = text_to_speech(
+        audio_bytes = await async_text_to_speech(
             text=body.text,
             speaker=body.speaker,
             pace=body.pace,
@@ -40,7 +40,7 @@ async def tts_stream_endpoint(body: TTSRequest):
     Returns raw WAV bytes directly (for audio element src via blob URL).
     """
     try:
-        audio_bytes = text_to_speech(
+        audio_bytes = await async_text_to_speech(
             text=body.text,
             speaker=body.speaker,
             pace=body.pace,
@@ -69,7 +69,9 @@ async def stt_endpoint(
         if not audio_bytes:
             raise HTTPException(status_code=400, detail="Empty audio file")
 
-        transcript = speech_to_text(audio_bytes, language_code=language_code, filename=audio.filename or "")
+        transcript = await async_speech_to_text(
+            audio_bytes, language_code=language_code, filename=audio.filename or ""
+        )
         return {"transcript": transcript, "language_code": language_code}
     except HTTPException:
         raise

@@ -14,6 +14,8 @@ export default function DashboardPage() {
   const [settingsError, setSettingsError] = useState('')
   const [activityFilter, setActivityFilter] = useState(null) // null = show all
   const [profileData, setProfileData] = useState(null)
+  const [recentActivity, setRecentActivity] = useState([])
+  const [isLoadingActivity, setIsLoadingActivity] = useState(true)
 
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
@@ -63,8 +65,56 @@ export default function DashboardPage() {
       }
     }
 
+    const loadActivity = async () => {
+      try {
+        setIsLoadingActivity(true)
+        const res = await fetch(`/api/activity?clerk_id=${encodeURIComponent(user.id)}`)
+        if (res.ok) {
+          const data = await res.json()
+          
+          const interviews = (data.interviews || []).map(item => {
+            const scoreText = item.score != null ? `${item.score}% Score` : (item.status === 'completed' ? 'Completed' : 'Started')
+            const resultType = item.score != null ? (item.score >= 70 ? 'success' : (item.score >= 50 ? 'warning' : 'error')) : 'neutral'
+            
+            return {
+              type: 'Interview',
+              icon: 'psychology',
+              role: item.target_role || 'General Interview',
+              date: new Date(item.created_at),
+              result: scoreText,
+              resultType: resultType
+            }
+          })
+          
+          const resumes = (data.resumes || []).map(item => {
+            const atsScore = item.ats_score != null ? `Score: ${item.ats_score}%` : 'Processed'
+            const resultType = item.ats_score != null ? (item.ats_score >= 70 ? 'success' : (item.ats_score >= 50 ? 'warning' : 'error')) : 'neutral'
+            
+            return {
+              type: 'Resume Scan',
+              icon: 'description',
+              role: 'Resume Review',
+              date: new Date(item.created_at),
+              result: atsScore,
+              resultType: resultType
+            }
+          })
+          
+          const combined = [...interviews, ...resumes]
+            .sort((a, b) => b.date - a.date)
+            
+          setRecentActivity(combined)
+        }
+      } catch (err) {
+        console.error("Failed to fetch activity in dashboard:", err)
+      } finally {
+        setIsLoadingActivity(false)
+      }
+    }
+
     loadSettings()
     loadProfile()
+    loadActivity()
   }, [isLoaded, isSignedIn, user])
 
   const persistSettings = async (nextEmailAlerts, nextWeeklyDigest) => {
@@ -93,11 +143,14 @@ export default function DashboardPage() {
 
   const firstName = user.firstName || 'User'
 
-  const recentActivity = [
-    { type: 'Interview', icon: 'psychology', role: 'Senior Product Manager', date: 'Oct 24, 2023', result: '85% Score', resultType: 'success' },
-    { type: 'Resume Scan', icon: 'description', role: 'UX Designer - Google', date: 'Oct 22, 2023', result: 'Needs Work (62%)', resultType: 'warning' },
-    { type: 'Interview', icon: 'psychology', role: 'Product Owner', date: 'Oct 18, 2023', result: '78% Score', resultType: 'success' },
-  ]
+  // Filter the recent activity
+  const filteredActivity = recentActivity.filter(item => {
+    if (!activityFilter) return true;
+    if (activityFilter === 'status') {
+      return item.resultType !== 'neutral';
+    }
+    return true; // Simple stub for date filtering
+  });
 
   return (
     <div className="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex">
@@ -317,32 +370,59 @@ export default function DashboardPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {recentActivity.map((item, index) => (
-                        <tr key={index} className="border-b border-outline-variant/50 hover:bg-surface-container-low transition-colors cursor-pointer group">
-                          <td className="py-4 pr-4">
-                            <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary group-hover:bg-secondary-container group-hover:text-primary transition-colors">
-                                <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
-                              </div>
-                              <span className="text-[14px] text-on-surface font-medium">{item.type}</span>
-                            </div>
-                          </td>
-                          <td className="py-4 pr-4 text-[14px] text-on-surface">{item.role}</td>
-                          <td className="py-4 pr-4 text-[14px] text-on-surface-variant">{item.date}</td>
-                          <td className="py-4">
-                            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-medium ${
-                              item.resultType === 'success'
-                                ? 'bg-[#dcfce7] text-[#166534]'
-                                : 'bg-[#fef3c7] text-[#92400e]'
-                            }`}>
-                              <span className="material-symbols-outlined text-[14px]">
-                                {item.resultType === 'success' ? 'check_circle' : 'warning'}
-                              </span>
-                              {item.result}
-                            </span>
+                      {isLoadingActivity ? (
+                        <tr>
+                          <td colSpan="4" className="py-8 text-center text-on-surface-variant text-[14px]">
+                            <span className="material-symbols-outlined animate-spin text-[24px] text-primary">autorenew</span>
+                            <div className="mt-2 text-secondary">Loading activity...</div>
                           </td>
                         </tr>
-                      ))}
+                      ) : filteredActivity.length === 0 ? (
+                        <tr>
+                          <td colSpan="4" className="py-8 text-center text-on-surface-variant text-[14px]">
+                            No recent activity found.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredActivity.map((item, index) => (
+                          <tr key={index} className="border-b border-outline-variant/50 hover:bg-surface-container-low transition-colors cursor-pointer group">
+                            <td className="py-4 pr-4">
+                              <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary group-hover:bg-secondary-container group-hover:text-primary transition-colors">
+                                  <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+                                </div>
+                                <span className="text-[14px] text-on-surface font-medium">{item.type}</span>
+                              </div>
+                            </td>
+                            <td className="py-4 pr-4 text-[14px] text-on-surface">{item.role}</td>
+                            <td className="py-4 pr-4 text-[14px] text-on-surface-variant">
+                              {item.date && item.date.toLocaleDateString
+                                ? item.date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+                                : item.date}
+                            </td>
+                            <td className="py-4">
+                              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-medium ${
+                                item.resultType === 'success'
+                                  ? 'bg-[#dcfce7] text-[#166534]'
+                                  : item.resultType === 'warning'
+                                  ? 'bg-[#fef3c7] text-[#92400e]'
+                                  : item.resultType === 'error'
+                                  ? 'bg-[#fee2e2] text-[#991b1b]'
+                                  : 'bg-surface-container-high text-on-surface-variant'
+                              }`}>
+                                <span className="material-symbols-outlined text-[14px]">
+                                  {item.resultType === 'success'
+                                    ? 'check_circle'
+                                    : item.resultType === 'error'
+                                    ? 'cancel'
+                                    : 'warning'}
+                                </span>
+                                {item.result}
+                              </span>
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>

@@ -27,12 +27,12 @@ export async function GET(request) {
     const [interviews, resumes] = await Promise.all([
       supabase
         .from('interview_sessions')
-        .select('id, clerk_id, target_role, target_company, difficulty, status, score, created_at')
+        .select('*')
         .eq('clerk_id', clerkId)
         .order('created_at', { ascending: true }),
       supabase
         .from('resumes')
-        .select('id, clerk_id, file_url, ats_score, job_description, created_at')
+        .select('*')
         .eq('clerk_id', clerkId)
         .order('created_at', { ascending: false }),
     ])

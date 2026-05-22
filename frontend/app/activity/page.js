@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
@@ -38,6 +38,8 @@ export default function ActivityPage() {
   const [interviews, setInterviews] = useState([])
   const [resumes, setResumes] = useState([])
   const [error, setError] = useState('')
+  const [expandedInterviewId, setExpandedInterviewId] = useState(null)
+  const [expandedResumeId, setExpandedResumeId] = useState(null)
 
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
@@ -272,27 +274,53 @@ export default function ActivityPage() {
                         <tr><td colSpan="5" className="py-6 text-center text-on-surface-variant">No interviews yet.</td></tr>
                       ) : (
                         interviews.map((item, index) => (
-                          <tr key={item.id || index} className="border-b border-outline-variant/50 hover:bg-surface-container-low transition-colors">
-                            <td className="py-4 pr-4 text-[14px] text-on-surface">
-                              {item.target_role || 'Interview Session'}
-                              {item.target_company ? ` · ${item.target_company}` : ''}
-                            </td>
-                            <td className="py-4 pr-4 text-[14px] text-on-surface-variant capitalize">{item.difficulty || '-'}</td>
-                            <td className="py-4 pr-4 text-[14px] text-on-surface-variant">{formatDate(item.created_at)}</td>
-                            <td className="py-4 pr-4 text-[14px] text-on-surface font-semibold">{formatScore(item.score)}</td>
-                            <td className="py-4">
-                              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium ${
-                                item.status === 'completed'
-                                  ? 'bg-[#dcfce7] text-[#166534]'
-                                  : 'bg-[#fef3c7] text-[#92400e]'
-                              }`}>
-                                <span className="material-symbols-outlined text-[14px]">
-                                  {item.status === 'completed' ? 'check_circle' : 'schedule'}
+                          <React.Fragment key={item.id || index}>
+                            <tr 
+                              onClick={() => setExpandedInterviewId(expandedInterviewId === item.id ? null : item.id)}
+                              className="border-b border-outline-variant/50 hover:bg-surface-container-low transition-colors cursor-pointer"
+                            >
+                              <td className="py-4 pr-4 text-[14px] text-on-surface">
+                                <div className="flex items-center gap-2">
+                                  <span className="material-symbols-outlined text-[18px] text-primary">
+                                    {expandedInterviewId === item.id ? 'expand_less' : 'expand_more'}
+                                  </span>
+                                  <div>
+                                    {item.target_role || 'Interview Session'}
+                                    {item.target_company ? ` · ${item.target_company}` : ''}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-4 pr-4 text-[14px] text-on-surface-variant capitalize">{item.difficulty || '-'}</td>
+                              <td className="py-4 pr-4 text-[14px] text-on-surface-variant">{formatDate(item.created_at)}</td>
+                              <td className="py-4 pr-4 text-[14px] text-on-surface font-semibold">{formatScore(item.score)}</td>
+                              <td className="py-4">
+                                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium ${
+                                  item.status === 'completed'
+                                    ? 'bg-[#dcfce7] text-[#166534]'
+                                    : 'bg-[#fef3c7] text-[#92400e]'
+                                }`}>
+                                  <span className="material-symbols-outlined text-[14px]">
+                                    {item.status === 'completed' ? 'check_circle' : 'schedule'}
+                                  </span>
+                                  {item.status || 'started'}
                                 </span>
-                                {item.status || 'started'}
-                              </span>
-                            </td>
-                          </tr>
+                              </td>
+                            </tr>
+                            {expandedInterviewId === item.id && (
+                              <tr className="bg-surface-container-lowest border-b border-outline-variant/50">
+                                <td colSpan="5" className="py-4 px-6 text-[14px] text-on-surface-variant">
+                                  <h4 className="font-semibold text-primary mb-2">Interview Feedback & Details</h4>
+                                  {item.feedback ? (
+                                    <div className="whitespace-pre-wrap bg-surface-container-low p-4 rounded-xl text-[13px] leading-relaxed border border-outline-variant">
+                                      {item.feedback}
+                                    </div>
+                                  ) : (
+                                    <p className="italic text-on-surface-variant/70">No feedback available for this session.</p>
+                                  )}
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
                         ))
                       )}
                     </tbody>
@@ -311,20 +339,60 @@ export default function ActivityPage() {
                     <div className="text-on-surface-variant">No resume scans yet.</div>
                   ) : (
                     resumes.map((item, index) => (
-                      <div key={item.id || index} className="rounded-xl border border-outline-variant bg-surface p-4">
+                      <div 
+                        key={item.id || index} 
+                        className="rounded-xl border border-outline-variant bg-surface p-4 cursor-pointer hover:bg-surface-container-low transition-colors"
+                        onClick={() => setExpandedResumeId(expandedResumeId === item.id ? null : item.id)}
+                      >
                         <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-[12px] uppercase tracking-wider text-on-surface-variant">ATS Score</p>
-                            <p className="text-lg font-semibold text-primary">{Math.round(Number(item.ats_score || 0))}%</p>
+                          <div className="flex items-center gap-2">
+                            <span className="material-symbols-outlined text-[18px] text-primary">
+                              {expandedResumeId === item.id ? 'expand_less' : 'expand_more'}
+                            </span>
+                            <div>
+                              <p className="text-[12px] uppercase tracking-wider text-on-surface-variant">ATS Score</p>
+                              <p className="text-lg font-semibold text-primary">{Math.round(Number(item.ats_score || 0))}%</p>
+                            </div>
                           </div>
                           <span className="inline-flex items-center gap-1 text-[12px] text-on-surface-variant">
                             <span className="material-symbols-outlined text-[16px]">schedule</span>
                             {formatDate(item.created_at)}
                           </span>
                         </div>
-                        <p className="text-[13px] text-on-surface-variant mt-3 line-clamp-3">
-                          {item.job_description || 'Resume scan completed.'}
-                        </p>
+                        <div className={`mt-3 ${expandedResumeId === item.id ? '' : 'line-clamp-2'}`}>
+                          <p className="text-[13px] text-on-surface-variant font-medium">Job Description Context:</p>
+                          <p className="text-[12px] text-on-surface-variant mb-2">
+                            {item.job_description || 'General resume scan (no specific JD provided).'}
+                          </p>
+                          
+                          {expandedResumeId === item.id && (
+                            <div className="mt-4 space-y-4 pt-4 border-t border-outline-variant/30">
+                              {item.ai_feedback && (
+                                <div>
+                                  <h4 className="text-[13px] font-semibold text-primary mb-1">AI Feedback</h4>
+                                  <div className="whitespace-pre-wrap bg-surface-container-low p-3 rounded-lg text-[12px] leading-relaxed border border-outline-variant">
+                                    {item.ai_feedback}
+                                  </div>
+                                </div>
+                              )}
+                              
+                              {item.skills_extracted && item.skills_extracted.length > 0 && (
+                                <div>
+                                  <h4 className="text-[13px] font-semibold text-primary mb-1">Extracted Skills</h4>
+                                  <div className="flex flex-wrap gap-1.5 mt-2">
+                                    {Array.isArray(item.skills_extracted) ? item.skills_extracted.map((skill, sIdx) => (
+                                      <span key={sIdx} className="bg-primary/10 text-primary text-[11px] px-2 py-0.5 rounded-md">
+                                        {typeof skill === 'string' ? skill : skill.name || skill.skill || JSON.stringify(skill)}
+                                      </span>
+                                    )) : (
+                                      <span className="text-[12px] text-on-surface-variant">Parse error or unstructured skills data.</span>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ))
                   )}

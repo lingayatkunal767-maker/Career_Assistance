@@ -250,6 +250,7 @@ async def start_interview_with_resume(
                     "clerk_id": clerk_id,
                     "parsed_text": resume_text,
                     "skills_extracted": resume_keywords,
+                    "file_url": "local_upload" # Fallback value because file_url is completely NOT NULL
                 }).execute()
             except Exception as e:
                 print(f"[Interview] Resume DB insert skipped: {e}")

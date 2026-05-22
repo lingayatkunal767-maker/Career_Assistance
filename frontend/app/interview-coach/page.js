@@ -49,12 +49,12 @@ export default function InterviewCoachPage() {
         formData.append('difficulty', difficulty)
         formData.append('resume', resumeFile)
 
-        response = await fetch('http://127.0.0.1:8000/interview/start-with-resume', {
+        response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'}/interview/start-with-resume`, {
           method: 'POST',
           body: formData,
         })
       } else {
-        response = await fetch('http://127.0.0.1:8000/interview/start', {
+        response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'}/interview/start`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
