@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.routes import resume, interview, feedback, health
+from app.routes import resume, feedback, health
 from app.routes import sarvam
 
 app = FastAPI(title="Career Assistance AI Backend")
@@ -19,6 +19,7 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(resume.router)
-app.include_router(interview.router)
 app.include_router(feedback.router)
 app.include_router(sarvam.router)
+from app.routes.interview import router as interview_router
+app.include_router(interview_router, prefix="/interview", tags=["Interview"])

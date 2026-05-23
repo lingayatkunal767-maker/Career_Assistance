@@ -56,7 +56,7 @@ def _setup_check():
 
 def _sync_generate_json(prompt: str) -> dict:
     """Blocking Gemini call â€” always run in executor thread."""
-    full_prompt = prompt + "\nReturn ONLY valid JSON. Do not use markdown blocks."
+    full_prompt = prompt + "\nReturn ONLY valid JSON. Do not use markdown blocks, no ```json formatting."
     
     models_to_try = [MODEL_NAME, "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"]
     last_error = None
@@ -80,10 +80,20 @@ def _sync_generate_json(prompt: str) -> dict:
                     )
                     text = response.text
 
+                # Clean up any potential markdown wraps
+                text = text.strip()
+                if text.startswith("```json"):
+                    text = text[7:]
+                if text.startswith("```"):
+                    text = text[3:]
+                if text.endswith("```"):
+                    text = text[:-3]
+                text = text.strip()
+
                 return json.loads(text)
-            except json.JSONDecodeError:
-                print(f"[Gemini] Failed to parse JSON response with model {model_name}")
-                return {"error": "Invalid JSON response from LLM"}
+            except json.JSONDecodeError as e:
+                print(f"[Gemini] Failed to parse JSON response with model {model_name}: {e}")
+                last_error = e
             except Exception as e:
                 print(f"[Gemini] generate_json error with {model_name} (attempt {attempt+1}): {e}")
                 last_error = e
@@ -91,7 +101,7 @@ def _sync_generate_json(prompt: str) -> dict:
         import time
         time.sleep(2)
         
-    return {"error": str(last_error)}
+    return {"error": f"Failed after retries: {str(last_error)}"}
 
 
 def _sync_generate_text(prompt: str) -> str:
