@@ -36,7 +36,7 @@ def generate_interview_questions(resume: str, role: str, num_questions: int = 5)
                 {"role": "system", "content": "You are an expert technical interviewer."},
                 {"role": "user", "content": prompt}
             ],
-            model="llama3-70b-8192"
+            model="llama-3.3-70b-versatile"
         )
         
         content = response.choices[0].message.content
@@ -83,21 +83,27 @@ def evaluate_interview_answer(question: str, answer: str) -> dict:
     - improvement tips
     
     Output ONLY a valid JSON object matching this schema, and nothing else (no markdown wrappers):
-    {
-        "score": <integer from 0 to 10>,
-        "feedback": "<string with comprehensive feedback covering strengths, weaknesses, and improvement tips>",
-        "is_correct": <boolean true or false if it fundamentally answers the question>,
-        "correct_answer": "<string providing the ideal/correct answer>"
-    }
+    {{
+        "technical_accuracy": <integer from 0 to 10>,
+        "communication": <integer from 0 to 10>,
+        "confidence": <integer from 0 to 10>,
+        "problem_solving": <integer from 0 to 10>,
+        "completeness": <integer from 0 to 10>,
+        "overall_score": <integer from 0 to 50>,
+        "strengths": ["<string>", "<string>"],
+        "weaknesses": ["<string>", "<string>"],
+        "feedback": "<string providing constructive professional feedback>",
+        "ideal_answer": "<string providing the ideal/correct answer>"
+    }}
     """
     
     try:
         response = client.chat.completions.create(
             messages=[
-                {"role": "system", "content": "You are an expert interviewer. Provide constructive, professional feedback."},
+                {"role": "system", "content": "You are an expert interviewer. Provide constructive, professional feedback and rate exactly as requested."},
                 {"role": "user", "content": evaluation_prompt}
             ],
-            model="llama3-70b-8192"
+            model="llama-3.3-70b-versatile"
         )
         
         content = response.choices[0].message.content
@@ -114,8 +120,20 @@ def evaluate_interview_answer(question: str, answer: str) -> dict:
     except Exception as e:
         print("Error evaluating with Groq:", e)
         return {
-            "score": 0,
+            "technical_accuracy": 0,
+            "communication": 0,
+            "confidence": 0,
+            "problem_solving": 0,
+            "completeness": 0,
+            "overall_score": 0,
+            "strengths": [],
+            "weaknesses": [],
             "feedback": "Evaluation failed due to an AI error.",
-            "is_correct": False,
-            "correct_answer": "N/A"
+            "ideal_answer": "N/A"
         }
+
+
+
+
+
+

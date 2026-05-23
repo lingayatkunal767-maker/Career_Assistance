@@ -1,87 +1,97 @@
 import re
+import traceback
 
-new_code = '''from app.services.gemini_service import generate_json_response
+path = r"D:\Career_Assistance\frontend\app\interview-coach\session\page.js"
+with open(path, "r", encoding="utf-8") as f:
+    code = f.read()
 
-async def evaluate_answer(
-    question: str,
-    expected_answer: str,
-    user_answer: str,
-    keywords: Optional[List[str]] = None,
-    topic: Optional[str] = None,
-    skills: Optional[List[str]] = None,
-    jd_tags: Optional[List[str]] = None,
-    resume_text: Optional[str] = None,
-    resume_keywords: Optional[List[str]] = None,
-):
-    if not user_answer or user_answer.strip().lower() in {"(no answer)", "(no answer recorded)", "(skipped)"}:
-        return {
-            "score": 0,
-            "feedback": "No answer recorded. Try to provide a concise definition and practical example next time.",
-            "correct_answer": expected_answer or "A detailed explanation addressing the core topic.",
-            "is_correct": False,
-            "match_score": 0,
-            "resume_match_score": 0,
-            "resume_keyword_hits": []
-        }
+try:
+    if "const [timeLeft, setTimeLeft]" not in code:
+        code = code.replace("const [isPlaying,   setIsPlaying]   = useState(false)", 
+                            "const [isPlaying,   setIsPlaying]   = useState(false)\n  const [timeLeft, setTimeLeft] = useState(120)")
 
-    prompt = f"""You are an expert AI Interviewer and Technical Coach evaluating a candidate's answer to an interview question.
-You need to generate a score (0 to 10), detailed constructive feedback on where to improve, and a comprehensive correct answer.
-
-Question: "{question}"
-Candidate's Answer: "{user_answer}"
-Expected Core Points: {expected_answer if expected_answer else "Not provided (use your expertise)."}
-"""
-    if keywords:
-        prompt += f"\\nTarget Keywords: {', '.join(keywords)}"
-    if resume_keywords:
-        prompt += f"\\nCandidate's Known Skills/Keywords from Resume: {', '.join(resume_keywords)}\\nCheck if they leveraged these."
-
-    prompt += """
-Based on the answer, provide an evaluation strictly matching this JSON schema:
-{
-  "score": <integer from 0 to 10 based on answer quality, correctness, and completeness>,
-  "feedback": "<string: Provide constructive technical feedback focusing on what to improve, what was missed, and how the candidate can structure their answer better>",
-  "is_correct": <boolean: true if the answer is fundamentally solid and answers the question well, false otherwise>,
-  "correct_answer": "<string: Give an ideal, well-structured example correct answer so the candidate can learn. Write it in first person suitable for an interview>",
-  "resume_keyword_hits": [<list of strings: extracted skills or keywords from their answer that match their resume/expected keywords>]
-}
-Return ONLY valid JSON.
-"""
-
-    response = await generate_json_response(prompt)
-
-    if "error" in response:
-        return {
-            "score": 5,
-            "feedback": f"Feedback unavailable due to AI Evaluation error: {response['error']}",
-            "correct_answer": expected_answer or "An ideal answer would cover the essential points clearly.",
-            "is_correct": len(user_answer.split()) > 10,
-            "match_score": 50,
-            "resume_match_score": 50,
-            "resume_keyword_hits": []
-        }
-
-    score_out_of_10 = response.get("score", 0)
-    
-    return {
-        "score": score_out_of_10,
-        "feedback": response.get("feedback", "No specific feedback provided."),
-        "correct_answer": response.get("correct_answer", expected_answer),
-        "is_correct": response.get("is_correct", False),
-        "match_score": score_out_of_10 * 10,
-        "resume_match_score": 0,
-        "resume_keyword_hits": response.get("resume_keyword_hits", []),
+    timer_effect = """
+  // Timer effect
+  useEffect(() => {
+    let timer = null
+    if (phase === 'recording' && timeLeft > 0) {
+      timer = setInterval(() => {
+        setTimeLeft(t => t - 1)
+      }, 1000)
+    } else if (phase === 'recording' && timeLeft === 0) {
+      handleSubmit() // Auto-submit when time is up
     }
-'''
+    return () => clearInterval(timer)
+  }, [phase, timeLeft])
+"""
+    if "timeLeft > 0" not in code:
+        code = code.replace("// recording phase: start mic + timer + visualizer", timer_effect + "\n  // recording phase: start mic + timer + visualizer")
 
-path = r'd:\Career_Assistance\backend\app\services\evaluation_service.py'
-with open(path, 'r', encoding='utf-8') as f:
-    text = f.read()
+    code = code.replace("setPhase('recording')", "{ setPhase('recording'); setTimeLeft(120); }")
 
-# Replace the evaluate_answer function
-text = re.sub(r'async def evaluate_answer\(.*', new_code.strip(), text, flags=re.DOTALL)
+    # The handleSubmit method in page.js handles setting feedback
+    # We want to replace everything from `const entry = {` inside `handleSubmit` up to `// read eval out loud`
+    start_str = "const entry = {"
+    end_str = "} finally {"
+    
+    start_idx = code.find(start_str, code.find("const handleSubmit = "))
+    end_idx = code.find(end_str, start_idx)
+    
+    if start_idx != -1 and end_idx != -1:
+        replacement = """const entry = {
+          question: currentQ.question,
+          answer: userAnswer,
+          technical_accuracy: evalResult?.technical_accuracy ?? 0,
+          communication: evalResult?.communication ?? 0,
+          confidence: evalResult?.confidence ?? 0,
+          problem_solving: evalResult?.problem_solving ?? 0,
+          completeness: evalResult?.completeness ?? 0,
+          overall_score: evalResult?.score ?? evalResult?.overall_score ?? 0,
+          feedback: evalResult?.feedback ?? evalError,
+          ideal_answer: evalResult?.correct_answer ?? evalResult?.ideal_answer ?? null,
+          strengths: evalResult?.resume_keyword_hits ?? [],
+          weaknesses: [],
+          evaluated: !!evalResult,
+        }
+        setAnswers(prev => [...prev, entry])
+        submittedKeysRef.current.add(submitKey)
+        
+        const isLast = idx >= questions.length - 1
+        if (isLast) {
+          setPhase('done')
+          router.push(`/dashboard/result?session_id=${sessionId}`)
+        } else {
+          setIdx(i => i + 1)
+          setPhase('speaking')
+        }
+      """
+        code = code[:start_idx] + replacement + code[end_idx:]
 
-with open(path, 'w', encoding='utf-8') as f:
-    f.write(text)
+    code = code.replace("Evaluating response", "Analyzing response...")
+    
+    # Hide the Live Feedback Component completely
+    # Find {isResult && feedback && (
+    fb_start = code.find("{isResult && feedback && (")
+    if fb_start != -1:
+        fb_end = code.find(")}", fb_start)
+        if fb_end != -1:
+            code = code[:fb_start] + code[fb_end+2:]
 
-print("Updated evaluation script successfully!")
+    # Add Timer to UI
+    timer_display = """
+                  {isRecording && (
+                    <div className="mt-4 flex items-center justify-center gap-2 text-primary font-bold">
+                      <span className="material-symbols-outlined">timer</span>
+                      <span>{Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}</span>
+                    </div>
+                  )}
+"""
+    if "timeLeft / 60" not in code:
+        code = code.replace("{isProcessing && (", timer_display + '\n                  {isProcessing && (')
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(code)
+
+    print("Success. Length written:", len(code))
+except Exception as e:
+    print(traceback.format_exc())

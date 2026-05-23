@@ -89,6 +89,8 @@ class SubmitAnswerRequest(BaseModel):
     jd_tags: Optional[list[str]] = []
     user_answer: str
 
+from app.database.supabase import supabase
+
 @router.post("/submit-answer")
 async def submit_answer(req: SubmitAnswerRequest):
     """Evaluates the submitted answer using Groq mapped to the frontend's expected format."""
@@ -97,6 +99,31 @@ async def submit_answer(req: SubmitAnswerRequest):
             question=req.question_text,
             answer=req.user_answer
         )
+        
+        # Save to Supabase (Answers table)
+        if supabase and req.session_id:
+            try:
+                # Add a fallback id for the db
+                answer_id = str(uuid.uuid4())
+                supabase.table("answers").insert({
+                    "id": answer_id,
+                    "session_id": req.session_id,
+                    "question": req.question_text,
+                    "answer": req.user_answer,
+                    "technical_accuracy": evaluation.get("technical_accuracy", 0),
+                    "communication": evaluation.get("communication", 0),
+                    "confidence": evaluation.get("confidence", 0),
+                    "problem_solving": evaluation.get("problem_solving", 0),
+                    "completeness": evaluation.get("completeness", 0),
+                    "overall_score": evaluation.get("overall_score", 0),
+                    "feedback": evaluation.get("feedback", ""),
+                    "strengths": evaluation.get("strengths", []),
+                    "weaknesses": evaluation.get("weaknesses", []),
+                    "ideal_answer": evaluation.get("ideal_answer", "")
+                }).execute()
+            except Exception as db_err:
+                print("Failed to save answer to Supabase:", db_err)
+
         return evaluation
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -175,3 +202,16 @@ async def evaluate_audio_answer(
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Audio evaluation failed: {str(e)}")
+
+
+@router.get("/session/{session_id}/results")
+async def get_session_results(session_id: str):
+    """Fetches the session answers for the dashboard."""
+    try:
+        from app.database.supabase import supabase
+        if not supabase:
+            raise HTTPException(status_code=500, detail="Supabase not configured")
+        res = supabase.table("answers").select("*").eq("session_id", session_id).execute()
+        return {"session_id": session_id, "answers": res.data if res.data else []}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

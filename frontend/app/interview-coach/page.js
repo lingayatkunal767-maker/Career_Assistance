@@ -12,7 +12,7 @@ export default function InterviewCoachPage() {
   
   const [targetRole, setTargetRole] = useState('')
   const [targetCompany, setTargetCompany] = useState('')
-  const [difficulty, setDifficulty] = useState('mid-level')
+  const [difficulty, setDifficulty] = useState('medium')
   const [isStarting, setIsStarting] = useState(false)
   const [resumeFile, setResumeFile] = useState(null)
   
@@ -257,26 +257,26 @@ export default function InterviewCoachPage() {
                   <label className="block text-label-sm font-label-sm text-on-surface-variant mb-3">Select Difficulty</label>
                   <div className="grid grid-cols-3 gap-4">
                     <label className="cursor-pointer group">
-                      <input type="radio" name="difficulty" value="junior" checked={difficulty === 'junior'} onChange={() => setDifficulty('junior')} className="peer sr-only" />
-                      <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">
-                        <span className="material-symbols-outlined text-secondary peer-checked:text-primary mb-2 block text-3xl">school</span>
-                        <span className="font-label-sm text-[14px] text-on-surface peer-checked:font-bold">Junior</span>
-                      </div>
-                    </label>
-                    <label className="cursor-pointer group">
-                      <input type="radio" name="difficulty" value="mid-level" checked={difficulty === 'mid-level'} onChange={() => setDifficulty('mid-level')} className="peer sr-only" />
-                      <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">
-                        <span className="material-symbols-outlined text-secondary peer-checked:text-primary mb-2 block text-3xl">trending_up</span>
-                        <span className="font-label-sm text-[14px] text-on-surface peer-checked:font-bold">Mid-level</span>
-                      </div>
-                    </label>
-                    <label className="cursor-pointer group">
-                      <input type="radio" name="difficulty" value="senior" checked={difficulty === 'senior'} onChange={() => setDifficulty('senior')} className="peer sr-only" />
-                      <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">
-                        <span className="material-symbols-outlined text-secondary peer-checked:text-primary mb-2 block text-3xl">emoji_events</span>
-                        <span className="font-label-sm text-[14px] text-on-surface peer-checked:font-bold">Senior</span>
-                      </div>
-                    </label>
+                        <input type="radio" name="difficulty" value="beginner" checked={difficulty === 'beginner'} onChange={() => setDifficulty('beginner')} className="peer sr-only" />
+                        <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">
+                          <span className="material-symbols-outlined text-secondary peer-checked:text-primary mb-2 block text-3xl">child_care</span>
+                          <span className="font-label-sm text-[14px] text-on-surface peer-checked:font-bold">Beginner</span>
+                        </div>
+                      </label>
+                      <label className="cursor-pointer group">
+                        <input type="radio" name="difficulty" value="intermediate" checked={difficulty === 'intermediate'} onChange={() => setDifficulty('intermediate')} className="peer sr-only" />
+                        <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">
+                          <span className="material-symbols-outlined text-secondary peer-checked:text-primary mb-2 block text-3xl">psychology</span>
+                          <span className="font-label-sm text-[14px] text-on-surface peer-checked:font-bold">Intermediate</span>
+                        </div>
+                      </label>
+                      <label className="cursor-pointer group">
+                        <input type="radio" name="difficulty" value="advanced" checked={difficulty === 'advanced'} onChange={() => setDifficulty('advanced')} className="peer sr-only" />
+                        <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">
+                          <span className="material-symbols-outlined text-secondary peer-checked:text-primary mb-2 block text-3xl">workspace_premium</span>
+                          <span className="font-label-sm text-[14px] text-on-surface peer-checked:font-bold">Advanced</span>
+                        </div>
+                      </label>
                   </div>
                 </div>
 

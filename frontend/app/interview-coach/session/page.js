@@ -119,6 +119,7 @@ function VoiceSessionInner() {
   const [audioLevel,  setAudioLevel]  = useState(0)
   const [error,       setError]       = useState('')
   const [isPlaying,   setIsPlaying]   = useState(false)
+  const [timeLeft, setTimeLeft] = useState(120)
 
   const mediaRecRef  = useRef(null)
   const chunksRef    = useRef([])
@@ -168,7 +169,8 @@ function VoiceSessionInner() {
   useEffect(() => {
     if (!rawQ) { setError('No questions. Go back and start a new session.'); return }
     try {
-      setQuestions(JSON.parse(decodeURIComponent(rawQ)))
+      const parsed = JSON.parse(decodeURIComponent(rawQ));
+      setQuestions(parsed.map(q => typeof q === 'string' ? { question: q } : q));
       setPhase('speaking')
     } catch { setError('Could not load questions. Please retry.') }
   }, [rawQ])
@@ -204,7 +206,7 @@ function VoiceSessionInner() {
       () => {
         if (endedRef.current) return
         setIsPlaying(false)
-        setPhase('recording')
+        { setPhase('recording'); setTimeLeft(120); }
       },
       { signal: ctrl.signal }
     ).then(a => {
@@ -218,6 +220,20 @@ function VoiceSessionInner() {
       audioRef.current = a
     })
   }, [phase, idx, questions])
+
+  
+  // Timer effect
+  useEffect(() => {
+    let timer = null
+    if (phase === 'recording' && timeLeft > 0) {
+      timer = setInterval(() => {
+        setTimeLeft(t => t - 1)
+      }, 1000)
+    } else if (phase === 'recording' && timeLeft === 0) {
+      handleSubmit() // Auto-submit when time is up
+    }
+    return () => clearInterval(timer)
+  }, [phase, timeLeft])
 
   // recording phase: start mic + timer + visualizer
   useEffect(() => {
@@ -340,7 +356,7 @@ function VoiceSessionInner() {
           throw new Error(detail || `Backend returned ${res.status}`)
         }
         const d = await res.json().catch(() => null)
-        if (d && d.score !== undefined) evalResult = d
+        if (d && (d.score !== undefined || d.overall_score !== undefined)) evalResult = d
         else throw new Error('Invalid evaluation response')
       } catch (e) {
         console.warn('Evaluation failed:', e)
@@ -348,44 +364,32 @@ function VoiceSessionInner() {
       }
 
       const entry = {
-        question: currentQ.question,
-        answer: userAnswer,
-        score: evalResult?.score ?? 0,
-        feedback: evalResult?.feedback ?? evalError,
-        correct_answer: evalResult?.correct_answer ?? null,
-        is_correct: !!evalResult?.is_correct,
-        match_score: evalResult?.match_score ?? 0,
-        resume_match_score: evalResult?.resume_match_score ?? null,
-        evaluated: !!evalResult,
-      }
-      setFeedback(entry)
-      setAnswers(prev => [...prev, entry])
-      submittedKeysRef.current.add(submitKey)
-      setPhase('result')
-
-      const verdict = entry.evaluated ? (entry.is_correct ? 'Correct.' : 'Incorrect.') : 'Evaluation unavailable.'
-      const resumeNote = (resumeUsed && entry.resume_match_score !== null)
-        ? ` Resume match: ${entry.resume_match_score} percent.`
-        : ''
-      const fbText = `${verdict} Score: ${entry.score} out of 10.${resumeNote} ${(entry.feedback || '').slice(0, 150)}`
-      const isLast = idx >= questions.length - 1
-      setIsPlaying(true)
-
-      try { ttsAbortRef.current?.abort() } catch {}
-      const ctrl = new AbortController()
-      ttsAbortRef.current = ctrl
-
-      speakWithVoice(
-        fbText,
-        () => {
-          if (endedRef.current) return
-          setIsPlaying(false)
-          if (isLast) { setPhase('done') }
-          else { setIdx(i => i + 1); setPhase('speaking') }
-        },
-        { signal: ctrl.signal }
-      )
-    } finally {
+          question: currentQ.question,
+          answer: userAnswer,
+          technical_accuracy: evalResult?.technical_accuracy ?? 0,
+          communication: evalResult?.communication ?? 0,
+          confidence: evalResult?.confidence ?? 0,
+          problem_solving: evalResult?.problem_solving ?? 0,
+          completeness: evalResult?.completeness ?? 0,
+          overall_score: evalResult?.score ?? evalResult?.overall_score ?? 0,
+          feedback: evalResult?.feedback ?? evalError,
+          ideal_answer: evalResult?.correct_answer ?? evalResult?.ideal_answer ?? null,
+          strengths: evalResult?.resume_keyword_hits ?? [],
+          weaknesses: [],
+          evaluated: !!evalResult,
+        }
+        setAnswers(prev => [...prev, entry])
+        submittedKeysRef.current.add(submitKey)
+        
+        const isLast = idx >= questions.length - 1
+        if (isLast) {
+          setPhase('done')
+          router.push(`/dashboard/result?session_id=${sessionId}`)
+        } else {
+          setIdx(i => i + 1)
+          setPhase('speaking')
+        }
+      } finally {
       submitLockRef.current = false
     }
   }, [idx, questions, sessionId, user?.id, resumeUsed])
@@ -458,8 +462,8 @@ function VoiceSessionInner() {
     </div>
   )
 
-  const totalScore = answers.reduce((s, a) => s + (a.score || 0), 0)
-  const maxScore = answers.length * 10
+  const totalScore = answers.reduce((s, a) => s + (a.score || a.overall_score || 0), 0)
+  const maxScore = answers.length * 50
   const avgScore = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0
   const correctCount = answers.filter(a => a.is_correct).length
   const wrongCount = answers.length - correctCount
@@ -588,7 +592,7 @@ function VoiceSessionInner() {
                       <span className={`text-[12px] px-2 py-1 rounded-full border ${a.evaluated ? (a.is_correct ? 'text-primary border-primary/30' : 'text-on-surface-variant border-outline-variant') : 'text-on-surface-variant border-outline-variant'}`}>
                         {a.evaluated ? (a.is_correct ? 'Strong' : 'Needs work') : 'Not scored'}
                       </span>
-                      <span className="text-[14px] font-semibold text-primary">{a.evaluated ? `${a.score}/10` : '--/10'}</span>
+                      <span className="text-[14px] font-semibold text-primary">{a.evaluated ? `${a.overall_score || a.score}/50` : '--/50'}</span>
                     </div>
                   </div>
                   <div className="bg-surface rounded-xl border border-outline-variant p-3 mb-3">
@@ -640,7 +644,7 @@ function VoiceSessionInner() {
     : isRecording
       ? 'Recording response'
       : isProcessing
-        ? 'Evaluating response'
+        ? 'Analyzing response...'
         : isResult
           ? 'Feedback ready'
           : 'Preparing session'
@@ -796,25 +800,6 @@ function VoiceSessionInner() {
                   </p>
                 </div>
 
-                {isResult && feedback && (
-                  <div className="mt-4 rounded-xl border border-outline-variant bg-surface-container-low p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-[12px] text-on-surface-variant uppercase tracking-wider">Interviewer Feedback</p>
-                      <span className="text-[14px] font-semibold text-primary">{feedback.evaluated ? `${feedback.score}/10` : '--/10'}</span>
-                    </div>
-                    <p className="text-[14px] text-on-surface mb-2">{feedback.feedback}</p>
-                    {feedback.correct_answer && (
-                      <div className="mt-3 pt-3 border-t border-outline-variant">
-                        <p className="text-[11px] text-primary uppercase tracking-wider mb-1">Ideal Answer Example</p>
-                        <p className="text-[14px] text-on-surface italic">{feedback.correct_answer}</p>
-                      </div>
-                    )}
-                    {resumeUsed && feedback.resume_match_score !== null && (
-                      <p className="text-[12px] text-on-surface-variant mt-2">Resume match: {feedback.resume_match_score}%</p>
-                    )}
-                  </div>
-                )}
-
                 <div className="flex flex-wrap gap-3 mt-5">
                   {isRecording && (
                     <button onClick={handleSubmit} className="flex-1 py-3 rounded-xl bg-primary text-on-primary font-label-sm text-label-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
@@ -892,3 +877,9 @@ export default function VoiceSessionPage() {
     </Suspense>
   )
 }
+
+
+
+
+
+
