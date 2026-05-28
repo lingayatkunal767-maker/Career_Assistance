@@ -58,6 +58,7 @@ module.exports = {
         'stack-md': '24px',
         'stack-lg': '48px',
         'stack-xl': '80px',
+        '13': '52px',
         gutter: '24px',
         margin: '32px',
         safe: 'env(safe-area-inset-bottom)',

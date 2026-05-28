@@ -139,7 +139,7 @@ export default function SettingsPage() {
             <span className="text-[10px] bg-on-primary/20 px-2 py-0.5 rounded-full font-medium tracking-wider uppercase">Coming Soon</span>
           </button>
           <SignOutButton redirectUrl="/">
-            <button className="text-error font-label-sm text-label-sm hover:bg-error/10 rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+            <button className="text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors hover:text-on-surface">
               <span className="material-symbols-outlined text-[20px]">logout</span>
               Logout
             </button>
@@ -167,7 +167,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-stack-sm ml-auto">
             <button className="relative text-secondary hover:text-primary transition-colors p-1" aria-label="Notifications">
               <span className="material-symbols-outlined text-[22px]">notifications</span>
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-error text-[10px] leading-4 text-on-primary text-center border-2 border-surface">3</span>
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-primary text-[10px] leading-4 text-on-primary text-center border-2 border-surface">3</span>
             </button>
             <ThemeToggle isInline={true} />
             <div className="ml-1 flex items-center justify-center">
@@ -190,7 +190,8 @@ export default function SettingsPage() {
           </section>
 
           {error && (
-            <div className="bg-error/10 border border-error/30 text-error rounded-xl p-4">
+            <div className="bg-surface-container border border-outline-variant text-on-surface font-medium rounded-xl p-4 flex items-center gap-3">
+              <span className="material-symbols-outlined text-[18px]">error</span>
               {error}
             </div>
           )}

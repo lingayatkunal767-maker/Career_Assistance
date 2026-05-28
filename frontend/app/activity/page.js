@@ -24,9 +24,9 @@ function formatScore(value) {
 
 function scoreColor(value) {
   const n = Math.round(Number(value || 0))
-  if (n >= 75) return { bg: 'bg-emerald-500/10', text: 'text-emerald-600', border: 'border-emerald-500/30' }
-  if (n >= 50) return { bg: 'bg-amber-500/10', text: 'text-amber-600', border: 'border-amber-500/30' }
-  return { bg: 'bg-red-500/10', text: 'text-red-500', border: 'border-red-500/30' }
+  if (n >= 75) return { bg: 'bg-surface-container-high', text: 'text-on-surface', border: 'border-outline-variant' }
+  if (n >= 50) return { bg: 'bg-surface-container', text: 'text-on-surface-variant', border: 'border-outline-variant' }
+  return { bg: 'bg-surface-container-lowest', text: 'text-on-surface-variant', border: 'border-outline-variant' }
 }
 
 function buildLinePoints(items) {
@@ -80,7 +80,7 @@ function ConfirmDialog({ open, onConfirm, onCancel, message }) {
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-surface rounded-2xl border border-outline-variant shadow-2xl p-7 max-w-sm w-full mx-4">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-error/10 text-error flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-surface-container-high border border-outline-variant text-on-surface-variant flex items-center justify-center">
             <span className="material-symbols-outlined text-[20px]">delete</span>
           </div>
           <h3 className="text-headline-sm font-bold text-on-surface">Delete Record?</h3>
@@ -90,7 +90,7 @@ function ConfirmDialog({ open, onConfirm, onCancel, message }) {
           <button onClick={onCancel} className="flex-1 py-2.5 rounded-xl border border-outline-variant text-on-surface text-[14px] font-medium hover:bg-surface-container-low transition-colors">
             Cancel
           </button>
-          <button onClick={onConfirm} className="flex-1 py-2.5 rounded-xl bg-error text-on-primary text-[14px] font-medium hover:opacity-90 transition-opacity">
+          <button onClick={onConfirm} className="flex-1 py-2.5 rounded-xl border border-outline-variant bg-surface-container-high text-on-surface text-[14px] font-medium hover:bg-surface-container-highest transition-colors">
             Delete
           </button>
         </div>
@@ -146,7 +146,7 @@ function InterviewCard({ item, onDelete, isDeleting }) {
           )}
           {/* Status badge */}
           <span className={`hidden sm:inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full font-medium ${
-            isCompleted ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
+            isCompleted ? 'bg-surface-container-high text-on-surface border border-outline-variant' : 'bg-surface-container text-on-surface-variant border border-outline-variant'
           }`}>
             <span className="material-symbols-outlined text-[13px]">{isCompleted ? 'check_circle' : 'schedule'}</span>
             {isCompleted ? 'Completed' : 'Started'}
@@ -163,7 +163,7 @@ function InterviewCard({ item, onDelete, isDeleting }) {
           <button
             onClick={onDelete}
             disabled={isDeleting}
-            className="w-8 h-8 rounded-lg hover:bg-error/10 flex items-center justify-center text-on-surface-variant hover:text-error transition-colors disabled:opacity-50"
+            className="w-8 h-8 rounded-lg hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-50"
             aria-label="Delete"
           >
             {isDeleting ? (
@@ -246,7 +246,7 @@ function ResumeCard({ item, onDelete, isDeleting }) {
           <button
             onClick={onDelete}
             disabled={isDeleting}
-            className="w-8 h-8 rounded-lg hover:bg-error/10 flex items-center justify-center text-on-surface-variant hover:text-error transition-colors disabled:opacity-50"
+            className="w-8 h-8 rounded-lg hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-50"
             aria-label="Delete"
           >
             {isDeleting ? (
@@ -356,13 +356,13 @@ function ProgressChart({ items }) {
         {bestScore !== null && (
           <div className="rounded-xl border border-outline-variant bg-surface px-4 py-2.5 flex-1 min-w-[100px]">
             <p className="text-[10px] uppercase tracking-wider text-on-surface-variant">Best Score</p>
-            <p className="text-xl font-bold text-emerald-500 mt-0.5">{bestScore}%</p>
+            <p className="text-xl font-bold text-on-surface mt-0.5">{bestScore}%</p>
           </div>
         )}
         {trend !== null && (
           <div className="rounded-xl border border-outline-variant bg-surface px-4 py-2.5 flex-1 min-w-[100px]">
             <p className="text-[10px] uppercase tracking-wider text-on-surface-variant">Growth</p>
-            <p className={`text-xl font-bold mt-0.5 ${trend >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
+            <p className="text-xl font-bold mt-0.5 text-on-surface">
               {trend >= 0 ? '+' : ''}{trend}%
             </p>
           </div>
@@ -372,12 +372,12 @@ function ProgressChart({ items }) {
         <svg viewBox="0 0 100 100" className="w-full h-44" preserveAspectRatio="none">
           <defs>
             <linearGradient id="chartGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#6366f1" />
-              <stop offset="100%" stopColor="#22c55e" />
+              <stop offset="0%" stopColor="currentColor" />
+              <stop offset="100%" stopColor="currentColor" />
             </linearGradient>
             <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6366f1" stopOpacity="0.15" />
-              <stop offset="100%" stopColor="#6366f1" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="currentColor" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="currentColor" stopOpacity="0.0" />
             </linearGradient>
           </defs>
           {/* Grid lines */}
@@ -554,7 +554,7 @@ export default function ActivityPage() {
             Settings
           </Link>
           <SignOutButton redirectUrl="/">
-            <button className="text-error font-label-sm text-label-sm hover:bg-error/10 rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+            <button className="text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors hover:text-on-surface">
               <span className="material-symbols-outlined text-[20px]">logout</span>
               Logout
             </button>
@@ -613,7 +613,7 @@ export default function ActivityPage() {
           </section>
 
           {error && (
-            <div className="bg-error/10 border border-error/30 text-error rounded-xl p-4 flex items-center gap-3">
+            <div className="bg-surface-container border border-outline-variant text-on-surface font-medium rounded-xl p-4 flex items-center gap-3">
               <span className="material-symbols-outlined text-[18px]">error</span>
               {error}
             </div>

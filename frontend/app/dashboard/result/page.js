@@ -54,7 +54,7 @@ function ResultDashboardContent() {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center p-4">
          <div className="bg-surface-container p-8 rounded-3xl max-w-lg w-full text-center">
-            <span className="material-symbols-outlined text-error text-[48px] mb-4">error</span>
+            <span className="material-symbols-outlined text-on-surface text-[48px] mb-4">error</span>
             <h1 className="text-2xl font-bold text-on-surface mb-2">No Results Found</h1>
             <p className="text-on-surface-variant mb-6">{error || "We couldn't find the results for this session."}</p>
              <Link href="/interview-coach" className="inline-flex items-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-full hover:bg-primary-container hover:text-on-primary-container transition-colors">
@@ -179,14 +179,14 @@ function ResultDashboardContent() {
                </div>
 
                <div className="space-y-4">
-                  <div className="bg-error-container text-on-error-container p-4 rounded-xl">
-                     <div className="flex items-center gap-2 font-bold mb-1">
+                  <div className="bg-surface-container border border-outline-variant text-on-surface p-4 rounded-xl">
+                     <div className="flex items-center gap-2 font-bold mb-1 text-on-surface">
                         <span className="material-symbols-outlined text-[20px]">feedback</span> Improve
                      </div>
                      <p className="text-sm">{ans.feedback || 'No specific improvement feedback provided.'}</p>
                   </div>
-                  <div className="bg-primary-container text-on-primary-container p-4 rounded-xl">
-                     <div className="flex items-center gap-2 font-bold mb-1">
+                  <div className="bg-surface-container-lowest border border-outline-variant text-on-surface p-4 rounded-xl">
+                     <div className="flex items-center gap-2 font-bold mb-1 text-on-surface">
                         <span className="material-symbols-outlined text-[20px]">lightbulb</span> Ideal Answer
                      </div>
                      <p className="text-sm">{ans.ideal_answer || 'Expected answer unavailable.'}</p>
