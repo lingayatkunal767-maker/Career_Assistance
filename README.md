@@ -10,13 +10,30 @@ A career assistance platform that combines a Next.js frontend with a FastAPI bac
 - **Theme Toggle**: Dark and light modes
 - **Responsive UI**: Desktop sidebar and mobile navigation
 
-## Tech Stack
+## Tech Tools & Stack
 
-- **Frontend**: Next.js 15, React 19, Tailwind CSS, Motion
-- **Auth**: Clerk
-- **Backend**: FastAPI, Python
-- **AI**: Google Gemini (resume analysis), Sarvam (STT/TTS)
-- **Storage**: Supabase
+**1. Frontend**
+- **Framework**: Next.js 15 (App Router), React 19
+- **Styling**: Tailwind CSS, PostCSS
+- **Animations & Icons**: Motion, Lucide React
+
+**2. Backend**
+- **Framework**: FastAPI, Python
+- **Server**: Uvicorn
+
+**3. Database & Storage**
+- **Database**: Supabase (PostgreSQL)
+
+**4. Authentication**
+- **Provider**: Clerk (with Supabase session sync)
+
+**5. AI & Machine Learning**
+- **Generative AI**: Google Gemini, Groq, OpenAI
+- **Audio Processing**: Sarvam AI (Speech-to-Text / Text-to-Speech)
+- **NLP & Search**: Sentence Transformers, Scikit-learn
+
+**6. Document Processing**
+- **Parsers**: PyMuPDF, PyPDF2, python-docx
 
 ## Getting Started
 
@@ -72,5 +89,6 @@ Interview scoring is deterministic and based on real overlap signals from the sp
 
 ## Documentation
 
+- Full Documentation: [docs/FULL_DOCUMENTATION.md](docs/FULL_DOCUMENTATION.md)
 - Quick start: [docs/QUICKSTART.md](docs/QUICKSTART.md)
 - Quick reference: [docs/QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md)

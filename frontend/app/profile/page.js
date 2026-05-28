@@ -124,12 +124,7 @@ export default function ProfilePage() {
               <span className="font-label-sm text-label-sm">Activity</span>
             </Link>
           </li>
-          <li>
-            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
-              <span className="material-symbols-outlined">analytics</span>
-              <span className="font-label-sm text-label-sm">Feedback</span>
-            </Link>
-          </li>
+          
           <li>
             <Link href="/profile" className="bg-secondary-container text-on-secondary-container rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-200">
               <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>person</span>

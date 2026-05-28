@@ -7,6 +7,10 @@ from typing import Optional
 from app.services.groq_service import generate_interview_questions, evaluate_interview_answer
 from app.services.audio_service import transcribe_audio
 from app.utils.pdf_parser import extract_text_from_pdf
+from app.database.supabase import supabase
+
+# In-memory store for session answers if Supabase fails or isn't set up
+SESSION_RESULTS = {}
 
 router = APIRouter()
 
@@ -43,6 +47,19 @@ async def start_with_resume(
         # Return a dummy session ID since we bypass DB for this updated simplified version
         session_id = str(uuid.uuid4())
         
+        if supabase:
+            try:
+                supabase.table("interview_sessions").insert({
+                    "id": session_id,
+                    "clerk_id": clerk_id,
+                    "target_role": target_role,
+                    "target_company": target_company,
+                    "difficulty": difficulty,
+                    "status": "started"
+                }).execute()
+            except Exception as db_err:
+                print("Failed to insert interview_session into Supabase:", db_err)
+        
         return {
             "session_id": session_id,
             "questions": questions
@@ -60,6 +77,20 @@ async def start_interview(req: StartInterviewRequest):
         )
         
         session_id = str(uuid.uuid4())
+        
+        if supabase:
+            try:
+                supabase.table("interview_sessions").insert({
+                    "id": session_id,
+                    "clerk_id": req.clerk_id,
+                    "target_role": req.target_role,
+                    "target_company": req.target_company,
+                    "difficulty": req.difficulty,
+                    "status": "started"
+                }).execute()
+            except Exception as db_err:
+                print("Failed to insert interview_session into Supabase:", db_err)
+
         return {
             "session_id": session_id,
             "questions": questions
@@ -89,8 +120,6 @@ class SubmitAnswerRequest(BaseModel):
     jd_tags: Optional[list[str]] = []
     user_answer: str
 
-from app.database.supabase import supabase
-
 @router.post("/submit-answer")
 async def submit_answer(req: SubmitAnswerRequest):
     """Evaluates the submitted answer using Groq mapped to the frontend's expected format."""
@@ -100,27 +129,33 @@ async def submit_answer(req: SubmitAnswerRequest):
             answer=req.user_answer
         )
         
+        # Ensure in-memory list exists
+        if req.session_id:
+            if req.session_id not in SESSION_RESULTS:
+                SESSION_RESULTS[req.session_id] = []
+                
+            answer_data = {
+                "id": str(uuid.uuid4()),
+                "session_id": req.session_id,
+                "question": req.question_text,
+                "answer": req.user_answer,
+                "technical_accuracy": evaluation.get("technical_accuracy", 0),
+                "communication": evaluation.get("communication", 0),
+                "confidence": evaluation.get("confidence", 0),
+                "problem_solving": evaluation.get("problem_solving", 0),
+                "completeness": evaluation.get("completeness", 0),
+                "overall_score": evaluation.get("overall_score", 0),
+                "feedback": evaluation.get("feedback", ""),
+                "strengths": evaluation.get("strengths", []),
+                "weaknesses": evaluation.get("weaknesses", []),
+                "ideal_answer": evaluation.get("ideal_answer", "")
+            }
+            SESSION_RESULTS[req.session_id].append(answer_data)
+
         # Save to Supabase (Answers table)
         if supabase and req.session_id:
             try:
-                # Add a fallback id for the db
-                answer_id = str(uuid.uuid4())
-                supabase.table("answers").insert({
-                    "id": answer_id,
-                    "session_id": req.session_id,
-                    "question": req.question_text,
-                    "answer": req.user_answer,
-                    "technical_accuracy": evaluation.get("technical_accuracy", 0),
-                    "communication": evaluation.get("communication", 0),
-                    "confidence": evaluation.get("confidence", 0),
-                    "problem_solving": evaluation.get("problem_solving", 0),
-                    "completeness": evaluation.get("completeness", 0),
-                    "overall_score": evaluation.get("overall_score", 0),
-                    "feedback": evaluation.get("feedback", ""),
-                    "strengths": evaluation.get("strengths", []),
-                    "weaknesses": evaluation.get("weaknesses", []),
-                    "ideal_answer": evaluation.get("ideal_answer", "")
-                }).execute()
+                supabase.table("answers").insert(answer_data).execute()
             except Exception as db_err:
                 print("Failed to save answer to Supabase:", db_err)
 
@@ -209,9 +244,60 @@ async def get_session_results(session_id: str):
     """Fetches the session answers for the dashboard."""
     try:
         from app.database.supabase import supabase
-        if not supabase:
-            raise HTTPException(status_code=500, detail="Supabase not configured")
-        res = supabase.table("answers").select("*").eq("session_id", session_id).execute()
-        return {"session_id": session_id, "answers": res.data if res.data else []}
+        
+        # Try fetching from Supabase first
+        if supabase:
+            try:
+                res = supabase.table("answers").select("*").eq("session_id", session_id).execute()
+                if res.data:
+                    return {"session_id": session_id, "answers": res.data}
+            except Exception as db_err:
+                print("Failed to fetch answers from Supabase, falling back to memory:", db_err)
+                
+        # Fallback to in-memory store
+        answers = SESSION_RESULTS.get(session_id, [])
+        return {"session_id": session_id, "answers": answers}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/session/{session_id}/feedback")
+async def get_session_summary_feedback(session_id: str):
+    """Generates a conversational overall feedback for the session."""
+    try:
+        from app.database.supabase import supabase
+        answers = []
+        if supabase:
+            try:
+                res = supabase.table("answers").select("*").eq("session_id", session_id).execute()
+                if res.data:
+                    answers = res.data
+            except Exception:
+                pass
+                
+        if not answers:
+            answers = SESSION_RESULTS.get(session_id, [])
+            
+        from app.services.groq_service import generate_session_feedback
+        summary = generate_session_feedback(answers)
+
+        if answers:
+            total_score = sum(float(a.get("overall_score", 0)) for a in answers)
+            max_score = len(answers) * 50
+            avg_score = round((total_score / max_score) * 100) if max_score > 0 else 0
+        else:
+            avg_score = 0
+            
+        if supabase:
+            try:
+                supabase.table("interview_sessions").update({
+                    "status": "completed",
+                    "score": avg_score,
+                    "feedback": summary
+                }).eq("id", session_id).execute()
+            except Exception as e:
+                print("Failed to update interview_session in Supabase:", e)
+                
+        return {"feedback": summary}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

@@ -4,6 +4,8 @@ from app.config import settings
 
 client = Groq(api_key=settings.GROQ_API_KEY)
 
+from app.utils.dataset_loader import get_recommended_questions
+
 def generate_interview_questions(resume: str, role: str, num_questions: int = 5) -> list[str]:
     """Generates a list of interview questions based on resume and role."""
     
@@ -30,6 +32,17 @@ def generate_interview_questions(resume: str, role: str, num_questions: int = 5)
     Output ONLY a valid JSON array of strings containing the questions, and nothing else.
     """
     
+    
+    # Try to load some questions from dataset to mix with LLM questions
+    dataset_questions = get_recommended_questions(role, limit=2)
+    dataset_prompt = ""
+    if dataset_questions:
+        dataset_prompt = "\n\nHere are some required highly-relevant questions from our dataset you MUST include:\n"
+        for i, dq in enumerate(dataset_questions):
+            dataset_prompt += f"{i+1}. {dq}\n"
+            
+    prompt += dataset_prompt
+
     try:
         response = client.chat.completions.create(
             messages=[
@@ -97,6 +110,9 @@ def evaluate_interview_answer(question: str, answer: str) -> dict:
     }}
     """
     
+    
+
+
     try:
         response = client.chat.completions.create(
             messages=[
@@ -132,8 +148,29 @@ def evaluate_interview_answer(question: str, answer: str) -> dict:
             "ideal_answer": "N/A"
         }
 
-
-
-
-
-
+def generate_session_feedback(results: list[dict]) -> str:
+    """Generates a short conversational summary based on all answers in the session."""
+    prompt = "Here are the candidate's answers and evaluations:\n\n"
+    for r in results:
+        prompt += f"Q: {r.get('question', '')}\nA: {r.get('answer', '')}\nScore: {r.get('overall_score', 0)}/50\nFeedback: {r.get('feedback', '')}\n\n"
+    
+    prompt += """
+    Based on the entire interview performance, generate a short, concise voice feedback script (max 3-4 sentences).
+    Speak directly to the candidate as a helpful AI coach.
+    Focus on:
+    1. What they need to improve.
+    2. Specific technical words or concepts they should practice using.
+    Keep it conversational for text-to-speech. Do not use markdown or bullet points.
+    """
+    try:
+        response = client.chat.completions.create(
+            messages=[
+                {"role": "system", "content": "You are an expert interviewer giving a final verbal summary."},
+                {"role": "user", "content": prompt}
+            ],
+            model="llama-3.3-70b-versatile"
+        )
+        return response.choices[0].message.content.strip()
+    except Exception as e:
+        print("Error generating session feedback:", e)
+        return "Thank you for completing the interview. Check your dashboard for detailed feedback and areas to improve."

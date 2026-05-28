@@ -25,7 +25,7 @@ function ResultDashboardContent() {
 
     const fetchResults = async () => {
       try {
-        const res = await fetch(`http://localhost:8000/api/interview/session/${sessionId}/results`)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'}/interview/session/${sessionId}/results`)
         if (!res.ok) throw new Error("Failed to fetch session results")
         const data = await res.json()
         setResults(data.answers || [])

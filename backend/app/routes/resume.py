@@ -4,6 +4,7 @@ from app.services.parser import extract_text
 from app.services.skill_extractor import extract_skills
 from app.services.ats_engine import calculate_ats_score, find_missing_skills
 from app.services.ai_feedback import generate_feedback
+from app.utils.dataset_loader import get_recommended_questions
 from app.database.supabase import supabase
 import os
 import shutil
@@ -87,7 +88,11 @@ async def analyze_resume(
                 print("Supabase storage/db error:", db_err)
                 # It might fail if the bucket doesn't exist. We continue returning the analysis.
 
+        # Retrieve Recommended Interview Questions directly from Datasets based on Missing Skills
+        recommended_questions = get_recommended_questions(role="Software Engineer", limit=3, match_topics=missing_skills)
+
         return {
+            "recommended_interview_questions": recommended_questions,
             "ats_score": ats_score,
             "resume_skills": resume_skills,
             "job_skills": job_skills,

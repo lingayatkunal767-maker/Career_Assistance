@@ -170,7 +170,12 @@ function VoiceSessionInner() {
     if (!rawQ) { setError('No questions. Go back and start a new session.'); return }
     try {
       const parsed = JSON.parse(decodeURIComponent(rawQ));
-      setQuestions(parsed.map(q => typeof q === 'string' ? { question: q } : q));
+      const intro = {
+        question: "Please introduce yourself and walk me through your background.",
+        expected_answer: "Candidate introduces themselves.",
+        topic: "Introduction"
+      };
+      setQuestions([intro, ...parsed.map(q => typeof q === 'string' ? { question: q } : q)]);
       setPhase('speaking')
     } catch { setError('Could not load questions. Please retry.') }
   }, [rawQ])
@@ -234,6 +239,51 @@ function VoiceSessionInner() {
     }
     return () => clearInterval(timer)
   }, [phase, timeLeft])
+
+  // Final feedback phase
+  useEffect(() => {
+    if (phase !== 'final_feedback') return;
+    
+    let isCancelled = false;
+    const ctrl = new AbortController();
+    ttsAbortRef.current = ctrl;
+
+    async function fetchAndSpeakFeedback() {
+      try {
+        setTranscript('Generating final feedback...');
+        setIsPlaying(true);
+        const res = await fetch(`${BACKEND}/interview/session/${sessionId}/feedback`);
+        if (!res.ok) throw new Error('Failed to get feedback');
+        const data = await res.json();
+        if (isCancelled) return;
+        
+        setTranscript(data.feedback);
+        
+        const a = await speakWithVoice(
+          data.feedback,
+          () => {
+            if (isCancelled) return;
+            setIsPlaying(false);
+            setPhase('done');
+            router.push(`/dashboard/result?session_id=${sessionId}`);
+          },
+          { signal: ctrl.signal }
+        );
+        if (a) audioRef.current = a;
+      } catch (err) {
+        if (isCancelled) return;
+        console.error(err);
+        setPhase('done');
+        router.push(`/dashboard/result?session_id=${sessionId}`);
+      }
+    }
+    fetchAndSpeakFeedback();
+    
+    return () => {
+      isCancelled = true;
+      try { ctrl.abort(); } catch {}
+    }
+  }, [phase, sessionId, router]);
 
   // recording phase: start mic + timer + visualizer
   useEffect(() => {
@@ -383,8 +433,7 @@ function VoiceSessionInner() {
         
         const isLast = idx >= questions.length - 1
         if (isLast) {
-          setPhase('done')
-          router.push(`/dashboard/result?session_id=${sessionId}`)
+          setPhase('final_feedback')
         } else {
           setIdx(i => i + 1)
           setPhase('speaking')
@@ -408,7 +457,7 @@ function VoiceSessionInner() {
       resume_match_score: null,
       evaluated: false,
     }])
-    if (isLast) { setPhase('done') }
+    if (isLast) { setPhase('final_feedback') }
     else { setIdx(i => i + 1); setPhase('speaking') }
   }, [idx, questions])
 
@@ -505,25 +554,23 @@ function VoiceSessionInner() {
               <span className="font-label-sm text-label-sm">Activity</span>
             </Link>
           </li>
-          <li>
-            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
-              <span className="material-symbols-outlined">analytics</span>
-              <span className="font-label-sm text-label-sm">Feedback</span>
-            </Link>
-          </li>
+          
         </ul>
 
         <div className="mt-auto flex flex-col gap-stack-xs pb-2">
-          <button className="bg-primary text-on-primary font-label-sm text-label-sm rounded-xl py-3 px-4 mb-2 hover:opacity-90 transition-opacity flex justify-center items-center gap-2">
-            <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
-            Upgrade to Pro
+          <button className="bg-primary text-on-primary font-label-sm text-label-sm rounded-xl py-3 px-4 mb-2 hover:opacity-90 transition-opacity flex flex-col items-center justify-center gap-1">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
+              Upgrade to Pro
+            </div>
+            <span className="text-[10px] bg-on-primary/20 px-2 py-0.5 rounded-full font-medium tracking-wider uppercase">Coming Soon</span>
           </button>
           <Link href="/settings" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
             <span className="material-symbols-outlined text-[20px]">settings</span>
             Settings
           </Link>
           <SignOutButton redirectUrl="/">
-            <button className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+            <button className="text-error font-label-sm text-label-sm hover:bg-error/10 rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
               <span className="material-symbols-outlined text-[20px]">logout</span>
               Logout
             </button>
@@ -636,11 +683,11 @@ function VoiceSessionInner() {
   // ACTIVE INTERVIEW SCREEN
   const progress = questions.length > 0 ? ((idx + 1) / questions.length) * 100 : 0
   const isRecording = phase === 'recording'
-  const isSpeaking  = phase === 'speaking' || isPlaying
+  const isSpeaking  = phase === 'speaking' || phase === 'final_feedback' || isPlaying
   const isProcessing = phase === 'processing'
   const isResult    = phase === 'result'
   const statusLabel = isSpeaking
-    ? 'Interviewer speaking'
+    ? (phase === 'final_feedback' ? 'Giving feedback' : 'Interviewer speaking')
     : isRecording
       ? 'Recording response'
       : isProcessing
@@ -686,25 +733,23 @@ function VoiceSessionInner() {
               <span className="font-label-sm text-label-sm">Activity</span>
             </Link>
           </li>
-          <li>
-            <Link href="#" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
-              <span className="material-symbols-outlined">analytics</span>
-              <span className="font-label-sm text-label-sm">Feedback</span>
-            </Link>
-          </li>
+          
         </ul>
 
         <div className="mt-auto flex flex-col gap-stack-xs pb-2">
-          <button className="bg-primary text-on-primary font-label-sm text-label-sm rounded-xl py-3 px-4 mb-2 hover:opacity-90 transition-opacity flex justify-center items-center gap-2">
-            <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
-            Upgrade to Pro
+          <button className="bg-primary text-on-primary font-label-sm text-label-sm rounded-xl py-3 px-4 mb-2 hover:opacity-90 transition-opacity flex flex-col items-center justify-center gap-1">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
+              Upgrade to Pro
+            </div>
+            <span className="text-[10px] bg-on-primary/20 px-2 py-0.5 rounded-full font-medium tracking-wider uppercase">Coming Soon</span>
           </button>
           <Link href="/settings" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
             <span className="material-symbols-outlined text-[20px]">settings</span>
             Settings
           </Link>
           <SignOutButton redirectUrl="/">
-            <button className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
+            <button className="text-error font-label-sm text-label-sm hover:bg-error/10 rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
               <span className="material-symbols-outlined text-[20px]">logout</span>
               Logout
             </button>
