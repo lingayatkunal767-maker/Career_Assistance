@@ -70,22 +70,42 @@ export default function ResumeMatcherPage() {
   // Format AI Feedback into bullet points for display if needed
   const renderAIFeedback = (feedback) => {
     if (!feedback) return null;
-    // split by new lines and render nicely
-    const lines = feedback.split('\n').filter(line => line.trim().length > 0);
+    
+    // Simple parser for markdown-like feedback
+    const processLine = (line, idx) => {
+      // Bold text
+      let formatted = line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-primary font-bold">$1</strong>');
+      
+      // Headings
+      if (formatted.startsWith('###')) {
+        return <h4 key={idx} className="text-title-md font-bold text-primary mt-6 mb-3" dangerouslySetInnerHTML={{ __html: formatted.replace(/###\s*/, '') }} />;
+      }
+      
+      // Bullet points
+      if (formatted.trim().startsWith('*') || formatted.trim().startsWith('-')) {
+        return (
+          <li key={idx} className="mb-2 text-body-md text-on-surface-variant leading-relaxed list-disc ml-6" dangerouslySetInnerHTML={{ __html: formatted.replace(/^[\*\-]\s*/, '') }} />
+        );
+      }
+
+      // Normal text
+      return <p key={idx} className="mb-3 text-body-md text-on-surface-variant leading-relaxed" dangerouslySetInnerHTML={{ __html: formatted }} />;
+    };
+
+    const lines = feedback.split('\n').filter(line => line.trim().length > 0 && line.trim() !== '---');
+
     return (
-      <div className="bg-primary/5 border border-primary/20 rounded-2xl p-8 shadow-sm">
-        <div className="flex items-center gap-2 border-b border-primary/20 pb-4 mb-6">
-          <span className="material-symbols-outlined text-primary text-[24px]">psychology</span>
-          <h3 className="text-headline-md font-headline-md text-primary">AI Suggestions</h3>
+      <div className="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-6 shadow-sm">
+        <div className="flex items-center gap-3 border-b border-outline-variant/50 pb-4 mb-5">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+             <span className="material-symbols-outlined text-primary text-[20px]">psychology</span>
+          </div>
+          <h3 className="text-title-lg font-headline-md text-primary">AI Suggestions</h3>
         </div>
-        <div className="prose prose-sm dark:prose-invert max-w-none text-on-surface-variant">
-          {lines.map((line, idx) => {
-             // Basic formatting for bold text from markdown "**text**"
-             const formattedLine = line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-primary">$1</strong>');
-             return (
-                <p key={idx} className="mb-3 leading-relaxed" dangerouslySetInnerHTML={{ __html: formattedLine }}></p>
-             )
-          })}
+        <div className="columns-1 md:columns-2 gap-8 prose prose-sm dark:prose-invert max-w-none text-on-surface-variant">
+          <ul className="space-y-1 list-none p-0 m-0">
+            {lines.map((line, idx) => processLine(line, idx))}
+          </ul>
         </div>
       </div>
     );
@@ -222,25 +242,30 @@ export default function ResumeMatcherPage() {
 
           {analysisResult && (
             <div className="space-y-gutter animate-fade-in-up">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
-                {/* Score Section */}
-                <ATSScore 
-                  score={analysisResult.ats_score} 
-                  handleReset={handleReset} 
-                />
+              {/* Top Row: ATS Score + Skill Gap side by side */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter items-start">
+                {/* Left: ATS Score */}
+                <div className="lg:col-span-1">
+                  <ATSScore 
+                    score={analysisResult.ats_score} 
+                    handleReset={handleReset} 
+                  />
+                </div>
 
-                {/* Skills Gap Section */}
-                <div className="lg:col-span-2 flex flex-col gap-gutter">
+                {/* Right: Skills Gap */}
+                <div className="lg:col-span-2">
                   <SkillGap 
                     matchedSkills={analysisResult.resume_skills || []}
                     missingSkills={analysisResult.missing_skills || []}
                   />
-                  {/* AI Feedback Section */}
-                  {renderAIFeedback(analysisResult.ai_feedback)}
                 </div>
               </div>
+
+              {/* Bottom Row: AI Suggestions full width */}
+              {renderAIFeedback(analysisResult.ai_feedback)}
             </div>
           )}
+
         </main>
       </div>
 

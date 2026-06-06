@@ -242,15 +242,25 @@ The backend connects directly to Supabase. Migrations are stored in `supabase/mi
 
 ## 6. Data & Evaluation Logic Algorithms
 
-### ATS Engine (`ats_engine.py`)
-1. **Extraction**: `skill_extractor.py` uses NLP and predefined dictionaries to extract technical nouns and frameworks from raw text.
-2. **Set Intersection**: Calculates the intersection between `resume_skills` and `job_skills`.
-3. **Calculation**: `ats_score = (len(intersection) / len(job_skills)) * 100`.
-4. **Gap Analysis**: Identifies skills present in the JD but missing in the resume. These missing skills are passed to the `dataset_loader.py` to fetch targeted interview questions from the static JSON bank.
+### ATS Engine & Resume Scoring (`ats_engine.py`)
+1. **Embedding Generation**: The system uses `SentenceTransformer('all-MiniLM-L6-v2')` to generate dense vector embeddings for both the resume text and the job description. If the transformer model is unavailable, it gracefully falls back to `TfidfVectorizer`.
+2. **Cosine Similarity Calculation**: The core matching logic relies on calculating the cosine similarity between the resume vector and the job description vector using the following mathematical formula:
+   
+   $$\text{Cosine Similarity} = \frac{\mathbf{A} \cdot \mathbf{B}}{\|\mathbf{A}\| \|\mathbf{B}\|} = \frac{\sum_{i=1}^{n} A_i B_i}{\sqrt{\sum_{i=1}^{n} A_i^2} \sqrt{\sum_{i=1}^{n} B_i^2}}$$
+   
+   Where $\mathbf{A}$ and $\mathbf{B}$ represent the multi-dimensional vector embeddings of the resume and job description respectively.
+3. **Calculation**: The final `ats_score` is derived by taking the cosine similarity result (which ranges from 0 to 1) and converting it into a percentage (`score = similarity * 100`).
+4. **Gap Analysis**: `skill_extractor.py` is used to identify specific skills present in the JD but missing from the resume. These gaps are then fed into the interview generation engine.
 
-### LLM Prompting (`groq_service.py`)
-The system strictly forces the Llama-3.3 model to return valid JSON strings without markdown wrappers. 
-**Constraints for TTS**: The prompt explicitly commands the model to keep generated questions to a *maximum of 2 sentences and 25 words*. This prevents the Text-to-Speech (TTS) engine from cutting off or taking too long to synthesize speech on the frontend.
+### Interview Evaluation Scoring
+The interview scoring evaluates candidate audio transcriptions using a dual approach:
+1. **LLM Prompting (`groq_service.py`)**: The transcribed text is sent to an LLM (Llama-3.3-70b-versatile) which critically evaluates the answer based on Technical Accuracy, Communication, Confidence, and Completeness. Each component is graded to produce an `overall_score` out of 50.
+   - **Constraints for TTS**: The prompt explicitly commands the model to keep generated questions to a *maximum of 2 sentences and 25 words*. This prevents the Text-to-Speech (TTS) engine from cutting off or taking too long to synthesize speech on the frontend.
+2. **Deterministic Overlap & Cosine Scoring**: As an additional or fallback evaluation mechanism, candidate transcripts can be vectorized and compared against the "ideal answer" or expected technical keywords. The overlap score is calculated similarly using the cosine similarity formula:
+   
+   $$\text{Transcript Score} = \left( \frac{\mathbf{V}_{\text{transcript}} \cdot \mathbf{V}_{\text{ideal}}}{\|\mathbf{V}_{\text{transcript}}\| \|\mathbf{V}_{\text{ideal}}\|} \right) \times 100$$
+   
+   This ensures scoring is grounded in actual keyword usage and expected topic coverage.
 
 ### Audio Pipeline (`audio_service.py` & `sarvam.py`)
 Audio recorded from the browser (`MediaRecorder API`) is sent as a `webm` or `wav` blob to the FastAPI backend. It is temporarily saved to disk in `temp_audio/`, passed through the Sarvam AI STT endpoints, and immediately deleted from the server to maintain data privacy.

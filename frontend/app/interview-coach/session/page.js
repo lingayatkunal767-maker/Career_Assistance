@@ -6,7 +6,7 @@ import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
 import { useUser, UserButton, SignOutButton } from '@clerk/nextjs'
 
-const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'
+const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://127.0.0.1:8000'
 
 // TTS: fetch raw WAV from backend (/tts/stream), play it
 const _ttsBlobCache = new Map()
