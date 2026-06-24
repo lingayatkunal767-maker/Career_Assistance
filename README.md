@@ -14,7 +14,7 @@ A career assistance platform that combines a Next.js frontend with a FastAPI bac
 
 **1. Frontend**
 - **Framework**: Next.js 15 (App Router), React 19
-- **Styling**: Tailwind CSS, PostCSS
+- **Styling**: Tailwind CSS, PostCSS 
 - **Animations & Icons**: Motion, Lucide React
 
 **2. Backend**
