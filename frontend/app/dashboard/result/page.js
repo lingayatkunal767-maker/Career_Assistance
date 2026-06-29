@@ -146,7 +146,7 @@ function ResultDashboardContent() {
                    
                    <h4 className="font-bold text-on-surface-variant mb-1">Your Transcription:</h4>
                    <p className="text-on-surface italic bg-surface-container-lowest p-3 rounded-lg mb-4">
-                     "{ans.answer || 'No response recorded'}"
+                     &quot;{ans.answer || 'No response recorded'}&quot;
                    </p>
                  </div>
                  <div className="md:w-32 shrink-0 text-center bg-surface-container-highest p-4 rounded-2xl flex flex-col justify-center border border-outline-variant border-opacity-50">

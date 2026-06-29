@@ -9,6 +9,14 @@ const nextConfig = {
   httpAgentOptions: {
     keepAlive: true,
   },
+  async rewrites() {
+    return [
+      {
+        source: '/api/backend/:path*',
+        destination: 'https://your-deployed-backend-url.com/:path*', // TODO: Replace with your actual backend URL
+      },
+    ]
+  }
 }
 
 // Pass --max-http-header-size flag via NODE_OPTIONS if not set

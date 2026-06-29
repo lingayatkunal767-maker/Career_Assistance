@@ -218,7 +218,7 @@ export default function InterviewCoachPage() {
                     <p className="text-body-md text-on-surface font-medium">
                       {resumeFile ? resumeFile.name : "Click to upload your resume"}
                     </p>
-                    <p className="text-[13px] text-on-surface-variant mt-1">We'll tailor the interview based on your skills.</p>
+                    <p className="text-[13px] text-on-surface-variant mt-1">We&apos;ll tailor the interview based on your skills.</p>
                   </div>
                 </div>
 

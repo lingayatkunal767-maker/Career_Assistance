@@ -205,7 +205,7 @@ export default function ResumeMatcherPage() {
               <div>
                 <h2 className="text-display-xl font-display-xl text-primary mb-1">Resume Matcher</h2>
                 <p className="text-body-lg text-on-surface-variant max-w-2xl">
-                  Upload your resume and paste a job description. We'll use NLP and AI to score your resume and give you tailored feedback.
+                  Upload your resume and paste a job description. We&apos;ll use NLP and AI to score your resume and give you tailored feedback.
                 </p>
               </div>
             </div>
