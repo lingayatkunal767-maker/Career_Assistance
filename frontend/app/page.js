@@ -59,21 +59,21 @@ export default function LandingPage() {
           </p>
 
           {/* CTA Buttons */}
-          <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center w-full px-4 sm:px-0">
             <Show when="signed-out">
               <SignInButton mode="modal" forceRedirectUrl="/dashboard">
-                <button className="btn-primary" id="get-started-btn">
+                <button className="btn-primary w-full sm:w-auto" id="get-started-btn">
                   Sign In
                 </button>
               </SignInButton>
               <SignUpButton mode="modal" forceRedirectUrl="/dashboard">
-                <button className="btn-secondary" style={{ padding: '0.75rem 1.5rem', borderRadius: '0.5rem', border: '1px solid var(--outline)', color: 'var(--on-surface)', background: 'var(--surface-container-low)', fontWeight: 500 }}>
+                <button className="btn-secondary w-full sm:w-auto" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0.75rem 1.5rem', borderRadius: '0.5rem', border: '1px solid var(--outline)', color: 'var(--on-surface)', background: 'var(--surface-container-low)', fontWeight: 500 }}>
                   Create Account
                 </button>
               </SignUpButton>
             </Show>
             <Show when="signed-in">
-              <Link href="/dashboard" className="btn-primary" id="get-started-btn">
+              <Link href="/dashboard" className="btn-primary w-full sm:w-auto" style={{ display: 'inline-flex', justifyContent: 'center' }} id="get-started-btn">
                 Go to Dashboard
               </Link>
             </Show>

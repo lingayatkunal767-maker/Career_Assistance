@@ -231,7 +231,7 @@ export default function InterviewCoachPage() {
                         type="text" 
                         value={targetRole}
                         onChange={(e) => setTargetRole(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-outline-variant bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all text-[15px] text-on-surface placeholder:text-outline" 
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-outline-variant bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all text-base text-on-surface placeholder:text-outline" 
                         placeholder="e.g. Data Scientist" 
                       />
                     </div>
@@ -244,7 +244,7 @@ export default function InterviewCoachPage() {
                         type="text" 
                         value={targetCompany}
                         onChange={(e) => setTargetCompany(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-outline-variant bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all text-[15px] text-on-surface placeholder:text-outline" 
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-outline-variant bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all text-base text-on-surface placeholder:text-outline" 
                         placeholder="e.g. Google, Stripe" 
                       />
                     </div>
@@ -253,7 +253,7 @@ export default function InterviewCoachPage() {
 
                 <div className="mb-8">
                   <label className="block text-label-sm font-label-sm text-on-surface-variant mb-3">Select Difficulty</label>
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <label className="cursor-pointer group">
                         <input type="radio" name="difficulty" value="beginner" checked={difficulty === 'beginner'} onChange={() => setDifficulty('beginner')} className="peer sr-only" />
                         <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">

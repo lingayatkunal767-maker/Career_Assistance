@@ -71,7 +71,7 @@ export default function ResumeUpload({ resumeFile, setResumeFile, jobDescription
           value={jobDescription}
           onChange={(e) => setJobDescription(e.target.value)}
           placeholder="Paste the target job description here..."
-          className="flex-1 w-full bg-surface-container-low border border-outline-variant/60 text-on-surface rounded-xl p-5 focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-body-md resize-none min-h-[260px] placeholder:text-on-surface-variant/50 custom-scrollbar"
+          className="flex-1 w-full bg-surface-container-low border border-outline-variant/60 text-on-surface rounded-xl p-5 focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-base resize-none min-h-[260px] placeholder:text-on-surface-variant/50 custom-scrollbar"
         />
       </div>
 

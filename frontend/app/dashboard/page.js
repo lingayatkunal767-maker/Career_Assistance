@@ -637,7 +637,7 @@ export default function DashboardPage() {
                 placeholder="Search interviews, roles..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low text-on-surface text-[14px] placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary/20 focus:border-primary/60 transition-all outline-none"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low text-on-surface text-base placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary/20 focus:border-primary/60 transition-all outline-none"
               />
               {searchQuery && (
                 <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface">
@@ -771,7 +771,7 @@ export default function DashboardPage() {
           </section>
 
           {/* ── Stat Cards ───────────────────────────────────────────── */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
             <StatCard icon="psychology" label="Interviews" value={<AnimatedCounter target={interviews.length} />} sub={`${completedInterviews.length} scored`} />
             <StatCard icon="grade" label="Avg Score" value={avgScore != null ? <AnimatedCounter target={avgScore} suffix="%" /> : '–'} sub="interview average" trend={avgScore != null && completedInterviews.length > 1 ? 1 : null} />
             <StatCard icon="description" label="Resume Scans" value={<AnimatedCounter target={resumes.length} />} sub={avgAts != null ? `Avg ATS: ${avgAts}%` : 'No scans yet'} />
