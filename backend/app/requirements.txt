@@ -9,5 +9,4 @@ sarvamai
 pymupdf
 python-docx
 scikit-learn
-sentence-transformers
 openai
