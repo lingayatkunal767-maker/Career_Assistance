@@ -11,6 +11,7 @@ ALTER TABLE public.user_settings ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can upsert settings" ON public.user_settings;
 DROP POLICY IF EXISTS "Users can view settings" ON public.user_settings;
+DROP POLICY IF EXISTS "Users can update settings" ON public.user_settings;
 
 CREATE POLICY "Users can upsert settings"
 ON public.user_settings FOR INSERT

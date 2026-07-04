@@ -14,11 +14,13 @@ CREATE TABLE public.resumes (
 -- Enable RLS
 ALTER TABLE public.resumes ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can insert their own resumes" ON public.resumes;
 CREATE POLICY "Users can insert their own resumes" 
 ON public.resumes FOR INSERT 
 TO public
 WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Users can view their own resumes" ON public.resumes;
 CREATE POLICY "Users can view their own resumes" 
 ON public.resumes FOR SELECT 
 TO public
@@ -56,16 +58,19 @@ CREATE TABLE public.interview_questions (
 -- Enable RLS
 ALTER TABLE public.interview_questions ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can insert their own questions" ON public.interview_questions;
 CREATE POLICY "Users can insert their own questions" 
 ON public.interview_questions FOR INSERT 
 TO public
 WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Users can view their own questions" ON public.interview_questions;
 CREATE POLICY "Users can view their own questions" 
 ON public.interview_questions FOR SELECT 
 TO public
 USING (true);
 
+DROP POLICY IF EXISTS "Users can update their own questions" ON public.interview_questions;
 CREATE POLICY "Users can update their own questions" 
 ON public.interview_questions FOR UPDATE 
 TO public

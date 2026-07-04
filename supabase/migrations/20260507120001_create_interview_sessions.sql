@@ -15,16 +15,19 @@ CREATE TABLE public.interview_sessions (
 ALTER TABLE public.interview_sessions ENABLE ROW LEVEL SECURITY;
 
 -- Allow users to manage their own interview sessions
+DROP POLICY IF EXISTS "Users can insert their own sessions" ON public.interview_sessions;
 CREATE POLICY "Users can insert their own sessions" 
 ON public.interview_sessions FOR INSERT 
 TO public
 WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Users can view their own sessions" ON public.interview_sessions;
 CREATE POLICY "Users can view their own sessions" 
 ON public.interview_sessions FOR SELECT 
 TO public
 USING (true);
 
+DROP POLICY IF EXISTS "Users can update their own sessions" ON public.interview_sessions;
 CREATE POLICY "Users can update their own sessions" 
 ON public.interview_sessions FOR UPDATE 
 TO public
