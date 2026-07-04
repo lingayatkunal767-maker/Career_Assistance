@@ -1,5 +1,5 @@
 -- Create resumes table
-CREATE TABLE public.resumes (
+CREATE TABLE IF NOT EXISTS public.resumes (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   clerk_id text NOT NULL REFERENCES public.users(clerk_id) ON DELETE CASCADE,
   file_url text,
@@ -44,7 +44,7 @@ ON storage.objects FOR SELECT
 USING (bucket_id = 'resumes');
 
 -- Create interview_questions table
-CREATE TABLE public.interview_questions (
+CREATE TABLE IF NOT EXISTS public.interview_questions (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   session_id uuid NOT NULL REFERENCES public.interview_sessions(id) ON DELETE CASCADE,
   question_text text NOT NULL,

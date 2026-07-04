@@ -1,5 +1,5 @@
 -- Create the interview_sessions table
-CREATE TABLE public.interview_sessions (
+CREATE TABLE IF NOT EXISTS public.interview_sessions (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   clerk_id text NOT NULL REFERENCES public.users(clerk_id) ON DELETE CASCADE,
   target_role text NOT NULL,
