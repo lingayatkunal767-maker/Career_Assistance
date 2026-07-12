@@ -1,9 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Fix HTTP 431 "Request Header Fields Too Large" caused by Clerk's large auth tokens
-  experimental: {
-    serverMinification: false,
-  },
   eslint: {
     ignoreDuringBuilds: true,
   },
