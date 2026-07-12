@@ -3,11 +3,11 @@
 import { useState, useEffect } from 'react'
 
 export default function ThemeToggle({ className, isInline = false }) {
-  const [dark, setDark] = useState(true)
+  const [dark, setDark] = useState(false)
 
   useEffect(() => {
     const saved = localStorage.getItem('ca-theme')
-    const isDark = saved ? saved === 'dark' : true
+    const isDark = saved ? saved === 'dark' : false
     setDark(isDark)
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
   }, [])
