@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
+import AppSidebar from '@/components/AppSidebar'
 import { useUser, UserButton, SignOutButton } from '@clerk/nextjs'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -62,8 +63,8 @@ async function downloadAsPdf(elementId, filename) {
 function StatCard({ icon, label, value, sub }) {
   return (
     <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow">
-      <div className="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center flex-shrink-0">
-        <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>{icon}</span>
+      <div className="w-11 h-11 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center flex-shrink-0 border border-outline-variant">
+        <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>{icon}</span>
       </div>
       <div>
         <p className="text-[11px] uppercase tracking-widest text-on-surface-variant font-medium">{label}</p>
@@ -113,7 +114,7 @@ function InterviewCard({ item, onDelete, isDeleting }) {
     >
       {/* Header row */}
       <div className="flex items-center gap-3 p-5">
-        <div className="w-10 h-10 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-surface-container-high border border-outline-variant text-on-surface-variant flex items-center justify-center flex-shrink-0">
           <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
         </div>
         <div className="flex-1 min-w-0">
@@ -519,72 +520,18 @@ export default function ActivityPage() {
   if (!isLoaded || !isSignedIn || !user) return null
 
   return (
-    <div className="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex">
+    <div className="bg-surface text-on-surface min-h-screen flex">
       {/* ─── Sidebar ─── */}
-      <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-stack-md shadow-sm z-40 border-r border-outline-variant">
-        <div className="flex items-center gap-base mb-stack-md pt-2">
-          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>support_agent</span>
-          <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">Career Assistance</h1>
-        </div>
-        <ul className="flex flex-col gap-base flex-1">
-          {[
-            { href: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
-            { href: '/interview-coach', icon: 'psychology', label: 'Interview Coach' },
-            { href: '/resume-matcher', icon: 'description', label: 'Resume Matcher' },
-            { href: '/activity', icon: 'history', label: 'Activity', active: true },
-          ].map(({ href, icon, label, active }) => (
-            <li key={href}>
-              <Link href={href} className={`rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-200 ${active ? 'bg-secondary-container text-on-secondary-container' : 'text-secondary hover:bg-surface-container-high'}`}>
-                <span className="material-symbols-outlined" style={active ? { fontVariationSettings: "'FILL' 1" } : {}}>{icon}</span>
-                <span className="font-label-sm text-label-sm">{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-auto flex flex-col gap-stack-xs pb-2">
-          <button className="bg-primary text-on-primary font-label-sm text-label-sm rounded-xl py-3 px-4 mb-2 hover:opacity-90 transition-opacity flex flex-col items-center justify-center gap-1">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
-              Upgrade to Pro
-            </div>
-            <span className="text-[10px] bg-on-primary/20 px-2 py-0.5 rounded-full font-medium tracking-wider uppercase">Coming Soon</span>
-          </button>
-          <Link href="/settings" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
-            <span className="material-symbols-outlined text-[20px]">settings</span>
-            Settings
-          </Link>
-          <SignOutButton redirectUrl="/">
-            <button className="text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors hover:text-on-surface">
-              <span className="material-symbols-outlined text-[20px]">logout</span>
-              Logout
-            </button>
-          </SignOutButton>
-        </div>
-      </nav>
+      <AppSidebar />
 
       {/* ─── Main Content ─── */}
-      <div className="flex-1 flex flex-col lg:ml-64 min-h-screen">
+      <div className="flex-1 flex flex-col lg:ml-60 min-h-screen">
         {/* Header */}
-        <header className="sticky top-0 z-50 flex items-center w-full px-margin h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant">
+        <header className="sticky top-0 z-50 flex items-center w-full px-6 h-14 bg-surface-container-lowest border-b border-outline-variant">
           <div className="lg:hidden">
-            <h1 className="text-headline-md font-headline-md font-bold text-primary">Career Assistance</h1>
+            <span className="text-[16px] font-bold text-primary">Career Assistance</span>
           </div>
-          <div className="hidden lg:flex flex-1 justify-center">
-            <div className="relative w-full max-w-md">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[20px]">search</span>
-              <input
-                type="text"
-                placeholder="Search activity..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low text-on-surface text-[14px] placeholder:text-outline focus:ring-2 focus:ring-primary focus:border-primary transition-all"
-              />
-            </div>
-          </div>
-          <div className="flex items-center gap-stack-sm ml-auto">
-            <button className="relative text-secondary hover:text-primary transition-colors p-1" aria-label="Notifications">
-              <span className="material-symbols-outlined text-[22px]">notifications</span>
-            </button>
+          <div className="flex items-center gap-2 ml-auto">
             <ThemeToggle isInline={true} />
             <div className="ml-1 flex items-center justify-center">
               <UserButton afterSignOutUrl="/" userProfileMode="modal" />
@@ -592,25 +539,22 @@ export default function ActivityPage() {
           </div>
         </header>
 
-        <main className="flex-1 p-margin pb-24 lg:pb-margin overflow-y-auto w-full max-w-container-max mx-auto space-y-gutter">
+        <main className="flex-1 p-6 pb-24 lg:pb-6 overflow-y-auto w-full max-w-5xl mx-auto space-y-5">
           {/* Page Title */}
-          <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm p-7 relative overflow-hidden">
-            <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-secondary-container/20 to-transparent" />
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="text-[11px] uppercase tracking-widest text-on-surface-variant mb-1">Your Account</p>
-                <h2 className="text-display-lg font-display-xl text-primary">Activity History</h2>
-                <p className="text-body-md text-on-surface-variant mt-1">All your interviews and resume scans are stored here permanently.</p>
-              </div>
-              <button
-                onClick={load}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-outline-variant bg-surface text-on-surface text-[13px] hover:bg-surface-container-low transition-colors"
-              >
-                <span className="material-symbols-outlined text-[16px]">refresh</span>
-                Refresh
-              </button>
+          <div className="pt-2 pb-1 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-[11px] uppercase tracking-widest text-on-surface-variant mb-0.5">Your Account</p>
+              <h1 className="text-[26px] font-bold text-on-surface tracking-tight">Activity History</h1>
+              <p className="text-[14px] text-on-surface-variant mt-0.5">All your interviews and resume scans are stored here permanently.</p>
             </div>
-          </section>
+            <button
+              onClick={load}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface text-[13px] font-medium hover:bg-surface-container-low transition-colors"
+            >
+              <span className="material-symbols-outlined text-[16px]">refresh</span>
+              Refresh
+            </button>
+          </div>
 
           {error && (
             <div className="bg-surface-container border border-outline-variant text-on-surface font-medium rounded-xl p-4 flex items-center gap-3">
@@ -633,9 +577,9 @@ export default function ActivityPage() {
           </div>
 
           {/* Main Grid */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-gutter">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
             {/* Left column - tabs + list */}
-            <div className="xl:col-span-2 space-y-gutter">
+            <div className="xl:col-span-2 space-y-5">
               {/* Tab Bar */}
               <div className="flex items-center gap-2 bg-surface-container-low rounded-2xl p-1.5 border border-outline-variant">
                 <button
@@ -738,7 +682,7 @@ export default function ActivityPage() {
             </div>
 
             {/* Right column - progress chart */}
-            <div className="space-y-gutter">
+            <div className="space-y-5">
               <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm p-6">
                 <div className="flex items-center justify-between mb-5">
                   <h3 className="text-[18px] font-bold text-primary">Interview Progress</h3>
@@ -773,7 +717,7 @@ export default function ActivityPage() {
                         const isInterview = 'target_role' in item
                         return (
                           <div key={item.id || i} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-surface-container-low transition-colors">
-                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[16px] flex-shrink-0 ${isInterview ? 'bg-secondary-container text-on-secondary-container' : 'bg-primary/10 text-primary'}`}>
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[16px] flex-shrink-0 bg-surface-container-high text-on-surface-variant border border-outline-variant`}>
                               <span className="material-symbols-outlined text-[16px]">{isInterview ? 'psychology' : 'description'}</span>
                             </div>
                             <div className="flex-1 min-w-0">
@@ -802,22 +746,22 @@ export default function ActivityPage() {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-surface px-4 py-3 pb-safe border-t border-outline-variant shadow-lg lg:hidden rounded-t-xl">
-        <Link className="flex flex-col items-center justify-center text-secondary hover:text-primary active:scale-90 transition-transform duration-150" href="/dashboard">
-          <span className="material-symbols-outlined">home</span>
-          <span className="font-label-sm text-[10px]">Home</span>
+      <nav className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-surface-container-lowest px-4 py-3 border-t border-outline-variant lg:hidden">
+        <Link className="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="/dashboard">
+          <span className="material-symbols-outlined text-[22px]">home</span>
+          <span className="text-[10px] font-medium">Home</span>
         </Link>
-        <Link className="flex flex-col items-center justify-center text-secondary hover:text-primary active:scale-90 transition-transform duration-150" href="/interview-coach">
-          <span className="material-symbols-outlined">record_voice_over</span>
-          <span className="font-label-sm text-[10px]">Coach</span>
+        <Link className="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="/interview-coach">
+          <span className="material-symbols-outlined text-[22px]">psychology</span>
+          <span className="text-[10px] font-medium">Coach</span>
         </Link>
-        <Link className="flex flex-col items-center justify-center text-primary bg-secondary-container/20 rounded-full px-4 py-1 active:scale-90 transition-transform duration-150" href="/activity">
-          <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>history</span>
-          <span className="font-label-sm text-[10px]">Activity</span>
+        <Link className="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="/resume-matcher">
+          <span className="material-symbols-outlined text-[22px]">description</span>
+          <span className="text-[10px] font-medium">Resume</span>
         </Link>
-        <Link className="flex flex-col items-center justify-center text-secondary hover:text-primary active:scale-90 transition-transform duration-150" href="/resume-matcher">
-          <span className="material-symbols-outlined">document_scanner</span>
-          <span className="font-label-sm text-[10px]">Scanner</span>
+        <Link className="flex flex-col items-center gap-0.5 text-primary" href="/activity">
+          <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>history</span>
+          <span className="text-[10px] font-medium">Activity</span>
         </Link>
       </nav>
 
