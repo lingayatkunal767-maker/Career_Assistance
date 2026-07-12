@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
+import AppSidebar from '@/components/AppSidebar'
 import { useUser, UserButton, SignOutButton } from '@clerk/nextjs'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -560,64 +561,14 @@ export default function DashboardPage() {
     return 'bg-surface-container text-on-surface-variant border border-outline-variant'
   }
 
-  const navLinks = [
-    { href: '/dashboard', icon: 'dashboard', label: 'Dashboard', active: true },
-    { href: '/interview-coach', icon: 'psychology', label: 'Interview Coach' },
-    { href: '/resume-matcher', icon: 'description', label: 'Resume Matcher' },
-    { href: '/activity', icon: 'history', label: 'Activity' },
-  ]
-
   return (
     <div className="bg-surface text-on-surface min-h-screen flex">
 
-      {/* ─── Sidebar ─────────────────────────────────────────────────── */}
-      <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-1 z-40 border-r border-outline-variant">
-        {/* Brand */}
-        <div className="flex items-center gap-3 mb-6 pt-2 px-2">
-          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-sm">
-            <span className="material-symbols-outlined text-on-primary text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>support_agent</span>
-          </div>
-          <h1 className="text-[17px] font-black text-primary leading-tight">Career Assist</h1>
-        </div>
-
-        <ul className="flex flex-col gap-0.5 flex-1">
-          {navLinks.map(({ href, icon, label, active }) => (
-            <li key={href}>
-              <Link href={href} className={`rounded-xl flex items-center gap-3 px-4 py-3 transition-all duration-150 ${active
-                ? 'bg-primary text-on-primary font-semibold'
-                : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
-              }`}>
-                <span className="material-symbols-outlined text-[20px]" style={active ? { fontVariationSettings: "'FILL' 1" } : {}}>{icon}</span>
-                <span className="text-[14px]">{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        {/* Bottom */}
-        <div className="flex flex-col gap-0.5 pb-2">
-          {/* Upgrade */}
-          <div className="rounded-2xl border border-outline-variant bg-surface-container p-4 mb-2">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="material-symbols-outlined text-[18px] text-on-surface-variant" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>
-              <span className="text-[13px] font-bold text-on-surface">Upgrade to Pro</span>
-            </div>
-            <p className="text-[11px] text-on-surface-variant mb-2 leading-tight">Unlimited interviews & resume scans</p>
-            <span className="inline-block text-[10px] bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full tracking-wider uppercase font-semibold border border-outline-variant">Coming Soon</span>
-          </div>
-          <Link href="/settings" className="text-on-surface-variant text-[13px] hover:bg-surface-container-high rounded-xl flex items-center gap-3 px-4 py-2.5 transition-colors hover:text-on-surface">
-            <span className="material-symbols-outlined text-[20px]">settings</span> Settings
-          </Link>
-          <SignOutButton redirectUrl="/">
-            <button className="text-on-surface-variant text-[13px] hover:bg-surface-container-high rounded-xl flex items-center gap-3 px-4 py-2.5 transition-colors w-full hover:text-on-surface">
-              <span className="material-symbols-outlined text-[20px]">logout</span> Logout
-            </button>
-          </SignOutButton>
-        </div>
-      </nav>
+      {/* ─── Sidebar */}
+      <AppSidebar />
 
       {/* ─── Main ────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col lg:ml-64 min-h-screen">
+      <div className="flex-1 flex flex-col lg:ml-60 min-h-screen">
 
         {/* Header */}
         <header className="sticky top-0 z-50 flex items-center w-full px-4 lg:px-6 h-16 bg-surface/90 backdrop-blur-md border-b border-outline-variant gap-3">

@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
+import AppSidebar from '@/components/AppSidebar'
 import { useUser, UserButton, SignOutButton } from '@clerk/nextjs'
 
 export default function InterviewCoachPage() {
@@ -92,79 +93,18 @@ export default function InterviewCoachPage() {
   if (!isLoaded || !isSignedIn || !user) return null
 
   return (
-    <div className="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex">
+    <div className="bg-surface text-on-surface min-h-screen flex">
       {/* ===== SIDEBAR (Desktop) ===== */}
-      <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-stack-md shadow-sm z-40 border-r border-outline-variant">
-        <div className="flex items-center gap-base mb-stack-md pt-2">
-          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>support_agent</span>
-          <div>
-            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">Career Assistance</h1>
-          </div>
-        </div>
-
-        <ul className="flex flex-col gap-base flex-1">
-          <li>
-            <Link className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300" href="/dashboard">
-              <span className="material-symbols-outlined">dashboard</span>
-              <span className="font-label-sm text-label-sm">Dashboard</span>
-            </Link>
-          </li>
-          <li>
-            <Link className="bg-secondary-container text-on-secondary-container rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-200" href="/interview-coach">
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
-              <span className="font-label-sm text-label-sm">Interview Coach</span>
-            </Link>
-          </li>
-          <li>
-            <Link href="/resume-matcher" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
-              <span className="material-symbols-outlined">description</span>
-              <span className="font-label-sm text-label-sm">Resume Matcher</span>
-            </Link>
-          </li>
-          <li>
-            <Link href="/activity" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
-              <span className="material-symbols-outlined">history</span>
-              <span className="font-label-sm text-label-sm">Activity</span>
-            </Link>
-          </li>
-          
-        </ul>
-
-        {/* Bottom sidebar actions */}
-        <div className="mt-auto flex flex-col gap-stack-xs pb-2">
-          <button className="bg-primary text-on-primary font-label-sm text-label-sm rounded-xl py-3 px-4 mb-2 hover:opacity-90 transition-opacity flex flex-col items-center justify-center gap-1">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
-              Upgrade to Pro
-            </div>
-            <span className="text-[10px] bg-on-primary/20 px-2 py-0.5 rounded-full font-medium tracking-wider uppercase">Coming Soon</span>
-          </button>
-          <Link href="/settings" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
-            <span className="material-symbols-outlined text-[20px]">settings</span>
-            Settings
-          </Link>
-          <SignOutButton redirectUrl="/">
-            <button className="text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors hover:text-on-surface">
-              <span className="material-symbols-outlined text-[20px]">logout</span>
-              Logout
-            </button>
-          </SignOutButton>
-        </div>
-      </nav>
+      <AppSidebar />
 
       {/* ===== MAIN CONTENT ===== */}
-      <div className="flex-1 flex flex-col lg:ml-64 min-h-screen">
+      <div className="flex-1 flex flex-col lg:ml-60 min-h-screen">
         {/* Top Bar */}
-        <header className="sticky top-0 z-50 flex items-center w-full px-margin h-16 bg-surface border-b border-outline-variant">
+        <header className="sticky top-0 z-50 flex items-center w-full px-6 h-14 bg-surface-container-lowest border-b border-outline-variant">
           <div className="lg:hidden">
-            <h1 className="text-headline-md font-headline-md font-bold text-primary">Career Assistance</h1>
+            <span className="text-[16px] font-bold text-primary">Career Assistance</span>
           </div>
-
-          <div className="flex items-center gap-stack-sm ml-auto">
-            <button className="relative text-secondary hover:text-primary transition-colors p-1" aria-label="Notifications">
-              <span className="material-symbols-outlined text-[22px]">notifications</span>
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-primary text-[10px] leading-4 text-on-primary text-center border-2 border-surface">3</span>
-            </button>
+          <div className="flex items-center gap-2 ml-auto">
             <ThemeToggle isInline={true} />
             <div className="ml-1 flex items-center justify-center">
               <UserButton afterSignOutUrl="/" userProfileMode="modal" />
@@ -173,124 +113,108 @@ export default function InterviewCoachPage() {
         </header>
 
         {/* Main Area */}
-        <main className="flex-1 p-margin pb-24 lg:pb-margin overflow-y-auto w-full max-w-container-max mx-auto space-y-gutter">
-          
-          {/* Header Hero */}
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 relative overflow-hidden shadow-sm">
-            <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-secondary-container/20 to-transparent pointer-events-none"></div>
-            <div className="flex items-center gap-4 relative z-10">
-              <div className="w-14 h-14 bg-secondary-container text-on-secondary-container rounded-xl flex items-center justify-center">
-                <span className="material-symbols-outlined text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
-              </div>
-              <div>
-                <h2 className="text-display-xl font-display-xl text-primary mb-1">Interview Coach</h2>
-                <p className="text-body-lg text-on-surface-variant max-w-2xl">
-                  Sharpen your responses and build confidence with real-time, AI-driven feedback tailored to your target role.
-                </p>
-              </div>
-            </div>
-          </section>
+        <main className="flex-1 p-6 pb-24 lg:pb-6 overflow-y-auto w-full max-w-5xl mx-auto space-y-5">
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+          {/* Page Header */}
+          <div className="pt-2 pb-1">
+            <h1 className="text-[26px] font-bold text-on-surface tracking-tight">Interview Coach</h1>
+            <p className="text-[14px] text-on-surface-variant mt-1">
+              Sharpen your responses and build confidence with real-time, AI-driven feedback.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {/* Left Column: Setup */}
-            <div className="lg:col-span-2 flex flex-col gap-gutter">
-              <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-8 shadow-sm">
+            <div className="lg:col-span-2 flex flex-col gap-5">
+              <section className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm">
                 <div className="flex items-center gap-2 border-b border-outline-variant pb-4 mb-6">
-                  <span className="material-symbols-outlined text-primary text-[24px]">tune</span>
-                  <h3 className="text-headline-md font-headline-md text-primary">Setup Your Session</h3>
+                  <span className="material-symbols-outlined text-on-surface-variant text-[20px]">tune</span>
+                  <h2 className="text-[15px] font-semibold text-on-surface">Setup Your Session</h2>
                 </div>
 
                 {/* Resume Upload */}
-                <div className="mb-6">
-                  <label className="block text-label-sm font-label-sm text-on-surface-variant mb-2">Upload Resume (Optional, PDF only)</label>
-                  <div 
-                    className="w-full border-2 border-dashed border-outline-variant rounded-xl p-6 text-center cursor-pointer hover:bg-surface-container-low transition-colors"
+                <div className="mb-5">
+                  <label className="block text-[12px] font-medium text-on-surface-variant mb-2 uppercase tracking-wider">Upload Resume <span className="normal-case font-normal">(Optional, PDF only)</span></label>
+                  <div
+                    className="w-full border border-dashed border-outline-variant rounded-xl p-6 text-center cursor-pointer hover:bg-surface-container-low transition-colors"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <input 
-                      type="file" 
-                      accept=".pdf" 
-                      className="hidden" 
+                    <input
+                      type="file"
+                      accept=".pdf"
+                      className="hidden"
                       ref={fileInputRef}
                       onChange={handleFileChange}
                     />
-                    <span className="material-symbols-outlined text-secondary text-4xl mb-2">upload_file</span>
-                    <p className="text-body-md text-on-surface font-medium">
+                    <span className="material-symbols-outlined text-on-surface-variant text-[32px] mb-2">upload_file</span>
+                    <p className="text-[14px] font-medium text-on-surface">
                       {resumeFile ? resumeFile.name : "Click to upload your resume"}
                     </p>
-                    <p className="text-[13px] text-on-surface-variant mt-1">We&apos;ll tailor the interview based on your skills.</p>
+                    <p className="text-[12px] text-on-surface-variant mt-1">We&apos;ll tailor the interview based on your skills.</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-stack-md mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                   <div>
-                    <label className="block text-label-sm font-label-sm text-on-surface-variant mb-2">Target Role</label>
+                    <label className="block text-[12px] font-medium text-on-surface-variant mb-2 uppercase tracking-wider">Target Role</label>
                     <div className="relative">
-                      <span className="material-symbols-outlined absolute left-3 top-3 text-secondary">work</span>
-                      <input 
-                        type="text" 
+                      <span className="material-symbols-outlined absolute left-3 top-3 text-[18px] text-on-surface-variant">work</span>
+                      <input
+                        type="text"
                         value={targetRole}
                         onChange={(e) => setTargetRole(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-outline-variant bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all text-base text-on-surface placeholder:text-outline" 
-                        placeholder="e.g. Data Scientist" 
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all text-[14px] text-on-surface placeholder:text-on-surface-variant/50"
+                        placeholder="e.g. Data Scientist"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-label-sm font-label-sm text-on-surface-variant mb-2">Target Company <span className="font-normal opacity-70">(Optional)</span></label>
+                    <label className="block text-[12px] font-medium text-on-surface-variant mb-2 uppercase tracking-wider">Target Company <span className="normal-case font-normal">(Optional)</span></label>
                     <div className="relative">
-                      <span className="material-symbols-outlined absolute left-3 top-3 text-secondary">domain</span>
-                      <input 
-                        type="text" 
+                      <span className="material-symbols-outlined absolute left-3 top-3 text-[18px] text-on-surface-variant">domain</span>
+                      <input
+                        type="text"
                         value={targetCompany}
                         onChange={(e) => setTargetCompany(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-outline-variant bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all text-base text-on-surface placeholder:text-outline" 
-                        placeholder="e.g. Google, Stripe" 
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-outline-variant bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all text-[14px] text-on-surface placeholder:text-on-surface-variant/50"
+                        placeholder="e.g. Google, Stripe"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="mb-8">
-                  <label className="block text-label-sm font-label-sm text-on-surface-variant mb-3">Select Difficulty</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <label className="cursor-pointer group">
-                        <input type="radio" name="difficulty" value="beginner" checked={difficulty === 'beginner'} onChange={() => setDifficulty('beginner')} className="peer sr-only" />
-                        <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">
-                          <span className="material-symbols-outlined text-secondary peer-checked:text-primary mb-2 block text-3xl">child_care</span>
-                          <span className="font-label-sm text-[14px] text-on-surface peer-checked:font-bold">Beginner</span>
+                <div className="mb-6">
+                  <label className="block text-[12px] font-medium text-on-surface-variant mb-3 uppercase tracking-wider">Difficulty</label>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      { value: 'beginner', icon: 'child_care', label: 'Beginner' },
+                      { value: 'intermediate', icon: 'psychology', label: 'Intermediate' },
+                      { value: 'advanced', icon: 'workspace_premium', label: 'Advanced' },
+                    ].map(({ value, icon, label }) => (
+                      <label key={value} className="cursor-pointer">
+                        <input type="radio" name="difficulty" value={value} checked={difficulty === value} onChange={() => setDifficulty(value)} className="peer sr-only" />
+                        <div className={`text-center p-3.5 rounded-xl border transition-all ${difficulty === value ? 'border-primary bg-surface-container text-on-surface' : 'border-outline-variant hover:border-outline hover:bg-surface-container-low text-on-surface-variant'}`}>
+                          <span className="material-symbols-outlined mb-1.5 block text-[24px]">{icon}</span>
+                          <span className="text-[13px] font-medium">{label}</span>
                         </div>
                       </label>
-                      <label className="cursor-pointer group">
-                        <input type="radio" name="difficulty" value="intermediate" checked={difficulty === 'intermediate'} onChange={() => setDifficulty('intermediate')} className="peer sr-only" />
-                        <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">
-                          <span className="material-symbols-outlined text-secondary peer-checked:text-primary mb-2 block text-3xl">psychology</span>
-                          <span className="font-label-sm text-[14px] text-on-surface peer-checked:font-bold">Intermediate</span>
-                        </div>
-                      </label>
-                      <label className="cursor-pointer group">
-                        <input type="radio" name="difficulty" value="advanced" checked={difficulty === 'advanced'} onChange={() => setDifficulty('advanced')} className="peer sr-only" />
-                        <div className="text-center p-4 rounded-xl border-2 border-outline-variant peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all">
-                          <span className="material-symbols-outlined text-secondary peer-checked:text-primary mb-2 block text-3xl">workspace_premium</span>
-                          <span className="font-label-sm text-[14px] text-on-surface peer-checked:font-bold">Advanced</span>
-                        </div>
-                      </label>
+                    ))}
                   </div>
                 </div>
 
-                <button 
+                <button
                   onClick={handleBeginSession}
                   disabled={isStarting}
-                  className="w-full bg-primary text-on-primary font-headline-md text-[18px] py-4 rounded-xl hover:opacity-90 transition-opacity flex justify-center items-center gap-2 shadow-md disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full bg-primary text-on-primary text-[15px] font-semibold py-3.5 rounded-xl hover:opacity-90 transition-opacity flex justify-center items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isStarting ? (
                     <>
-                      <div className="w-5 h-5 border-2 border-on-primary border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-4 h-4 border-2 border-on-primary border-t-transparent rounded-full animate-spin"></div>
                       Starting...
                     </>
                   ) : (
                     <>
-                      <span className="material-symbols-outlined text-[24px]">play_arrow</span>
+                      <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>play_arrow</span>
                       Begin Session
                     </>
                   )}
@@ -300,38 +224,39 @@ export default function InterviewCoachPage() {
 
             {/* Right Column: History */}
             <div className="lg:col-span-1">
-              <aside className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm sticky top-24">
-                <div className="flex items-center gap-2 border-b border-outline-variant pb-4 mb-6">
-                  <span className="material-symbols-outlined text-secondary text-[20px]">history</span>
-                  <h3 className="text-headline-md font-headline-md text-primary text-[18px]">Previous Sessions</h3>
+              <aside className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-sm sticky top-20">
+                <div className="flex items-center gap-2 border-b border-outline-variant pb-3.5 mb-4">
+                  <span className="material-symbols-outlined text-on-surface-variant text-[18px]">history</span>
+                  <h3 className="text-[14px] font-semibold text-on-surface">Previous Sessions</h3>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3 p-3 rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors cursor-pointer">
-                    <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
-                      <span className="material-symbols-outlined text-sm">groups</span>
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-3 p-3 rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors cursor-pointer group">
+                    <div className="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant flex-shrink-0">
+                      <span className="material-symbols-outlined text-[16px]">groups</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[14px] font-medium text-on-surface truncate">Product Manager</p>
-                      <p className="text-[12px] text-on-surface-variant">Mid-level • 2 days ago</p>
+                      <p className="text-[13px] font-medium text-on-surface truncate">Product Manager</p>
+                      <p className="text-[11px] text-on-surface-variant">Mid-level · 2 days ago</p>
                     </div>
-                    <span className="text-[14px] font-bold text-[#166534] bg-[#dcfce7] px-2 py-0.5 rounded-full dark:bg-[rgba(74,222,128,0.15)] dark:text-[#86efac]">82%</span>
+                    <span className="text-[12px] font-bold text-on-surface bg-surface-container-high border border-outline-variant px-2 py-0.5 rounded-lg">82%</span>
                   </div>
-                  <div className="flex items-center gap-3 p-3 rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors cursor-pointer">
-                    <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
-                      <span className="material-symbols-outlined text-sm">terminal</span>
+                  <div className="flex items-center gap-3 p-3 rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors cursor-pointer group">
+                    <div className="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant flex-shrink-0">
+                      <span className="material-symbols-outlined text-[16px]">terminal</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[14px] font-medium text-on-surface truncate">Data Analyst</p>
-                      <p className="text-[12px] text-on-surface-variant">Junior • 1 week ago</p>
+                      <p className="text-[13px] font-medium text-on-surface truncate">Data Analyst</p>
+                      <p className="text-[11px] text-on-surface-variant">Junior · 1 week ago</p>
                     </div>
-                    <span className="text-[14px] font-bold text-[#92400e] bg-[#fef3c7] px-2 py-0.5 rounded-full dark:bg-[rgba(251,191,36,0.15)] dark:text-[#fcd34d]">68%</span>
+                    <span className="text-[12px] font-bold text-on-surface-variant bg-surface-container border border-outline-variant px-2 py-0.5 rounded-lg">68%</span>
                   </div>
                 </div>
 
-                <button className="w-full mt-6 py-2 border border-outline-variant text-secondary rounded-lg font-label-sm text-[13px] hover:bg-surface-container-high hover:text-primary transition-colors">
+                <Link href="/activity" className="w-full mt-5 py-2.5 flex items-center justify-center gap-1.5 border border-outline-variant text-on-surface-variant rounded-xl text-[13px] font-medium hover:bg-surface-container-low hover:text-on-surface transition-colors">
                   View Full History
-                </button>
+                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </Link>
               </aside>
             </div>
           </div>
@@ -339,20 +264,25 @@ export default function InterviewCoachPage() {
       </div>
 
       {/* ===== BOTTOM NAV (Mobile) ===== */}
-      <nav className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-surface px-4 py-3 pb-safe border-t border-outline-variant shadow-lg lg:hidden rounded-t-xl">
-        <Link className="flex flex-col items-center justify-center text-secondary hover:text-primary active:scale-90 transition-transform duration-150" href="/dashboard">
-          <span className="material-symbols-outlined">home</span>
-          <span className="font-label-sm text-[10px]">Home</span>
+      <nav className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-surface-container-lowest px-4 py-3 border-t border-outline-variant lg:hidden">
+        <Link className="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="/dashboard">
+          <span className="material-symbols-outlined text-[22px]">home</span>
+          <span className="text-[10px] font-medium">Home</span>
         </Link>
-        <Link className="flex flex-col items-center justify-center text-primary bg-secondary-container/20 rounded-full px-4 py-1 active:scale-90 transition-transform duration-150" href="/interview-coach">
-          <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>record_voice_over</span>
-          <span className="font-label-sm text-[10px]">Coach</span>
+        <Link className="flex flex-col items-center gap-0.5 text-primary" href="/interview-coach">
+          <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
+          <span className="text-[10px] font-medium">Coach</span>
         </Link>
-        <Link className="flex flex-col items-center justify-center text-secondary hover:text-primary active:scale-90 transition-transform duration-150" href="/resume-matcher">
-          <span className="material-symbols-outlined">document_scanner</span>
-          <span className="font-label-sm text-[10px]">Scanner</span>
+        <Link className="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="/resume-matcher">
+          <span className="material-symbols-outlined text-[22px]">description</span>
+          <span className="text-[10px] font-medium">Resume</span>
+        </Link>
+        <Link className="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="/activity">
+          <span className="material-symbols-outlined text-[22px]">history</span>
+          <span className="text-[10px] font-medium">Activity</span>
         </Link>
       </nav>
     </div>
   )
 }
+
