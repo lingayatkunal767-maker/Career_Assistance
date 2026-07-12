@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import ThemeToggle from '@/components/ThemeToggle'
+import AppSidebar from '@/components/AppSidebar'
 import { useUser, UserButton, SignOutButton } from '@clerk/nextjs'
 import ResumeUpload from '@/components/ResumeUpload'
 import ATSScore from '@/components/ATSScore'
@@ -112,79 +113,18 @@ export default function ResumeMatcherPage() {
   };
 
   return (
-    <div className="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex">
+    <div className="bg-surface text-on-surface min-h-screen flex">
       {/* ===== SIDEBAR (Desktop) ===== */}
-      <nav className="hidden lg:flex flex-col h-screen w-64 left-0 top-0 fixed bg-surface-container-low p-4 gap-stack-md shadow-sm z-40 border-r border-outline-variant">
-        <div className="flex items-center gap-base mb-stack-md pt-2">
-          <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>support_agent</span>
-          <div>
-            <h1 className="text-headline-sm font-headline-md font-black text-primary leading-tight">Career Assistance</h1>
-          </div>
-        </div>
-
-        <ul className="flex flex-col gap-base flex-1">
-          <li>
-            <Link className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300" href="/dashboard">
-              <span className="material-symbols-outlined">dashboard</span>
-              <span className="font-label-sm text-label-sm">Dashboard</span>
-            </Link>
-          </li>
-          <li>
-            <Link className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300" href="/interview-coach">
-              <span className="material-symbols-outlined">psychology</span>
-              <span className="font-label-sm text-label-sm">Interview Coach</span>
-            </Link>
-          </li>
-          <li>
-            <Link className="bg-secondary-container text-on-secondary-container rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-200" href="/resume-matcher">
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>description</span>
-              <span className="font-label-sm text-label-sm">Resume Matcher</span>
-            </Link>
-          </li>
-          <li>
-            <Link href="/activity" className="text-secondary hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-all duration-300">
-              <span className="material-symbols-outlined">history</span>
-              <span className="font-label-sm text-label-sm">Activity</span>
-            </Link>
-          </li>
-          
-        </ul>
-
-        {/* Bottom sidebar actions */}
-        <div className="mt-auto flex flex-col gap-stack-xs pb-2">
-          <button className="bg-primary text-on-primary font-label-sm text-label-sm rounded-xl py-3 px-4 mb-2 hover:opacity-90 transition-opacity flex flex-col items-center justify-center gap-1">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px]">workspace_premium</span>
-              Upgrade to Pro
-            </div>
-            <span className="text-[10px] bg-on-primary/20 px-2 py-0.5 rounded-full font-medium tracking-wider uppercase">Coming Soon</span>
-          </button>
-          <Link href="/settings" className="text-secondary font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors">
-            <span className="material-symbols-outlined text-[20px]">settings</span>
-            Settings
-          </Link>
-          <SignOutButton redirectUrl="/">
-            <button className="text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high rounded-xl flex items-center gap-stack-sm px-4 py-3 transition-colors hover:text-on-surface">
-              <span className="material-symbols-outlined text-[20px]">logout</span>
-              Logout
-            </button>
-          </SignOutButton>
-        </div>
-      </nav>
+      <AppSidebar />
 
       {/* ===== MAIN CONTENT ===== */}
-      <div className="flex-1 flex flex-col lg:ml-64 min-h-screen">
+      <div className="flex-1 flex flex-col lg:ml-60 min-h-screen">
         {/* Top Bar */}
-        <header className="sticky top-0 z-50 flex items-center w-full px-margin h-16 bg-surface border-b border-outline-variant">
+        <header className="sticky top-0 z-50 flex items-center w-full px-6 h-14 bg-surface-container-lowest border-b border-outline-variant">
           <div className="lg:hidden">
-            <h1 className="text-headline-md font-headline-md font-bold text-primary">Career Assistance</h1>
+            <span className="text-[16px] font-bold text-primary">Career Assistance</span>
           </div>
-
-          <div className="flex items-center gap-stack-sm ml-auto">
-            <button className="relative text-secondary hover:text-primary transition-colors p-1" aria-label="Notifications">
-              <span className="material-symbols-outlined text-[22px]">notifications</span>
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-primary text-[10px] leading-4 text-on-primary text-center border-2 border-surface">3</span>
-            </button>
+          <div className="flex items-center gap-2 ml-auto">
             <ThemeToggle isInline={true} />
             <div className="ml-1 flex items-center justify-center">
               <UserButton afterSignOutUrl="/" userProfileMode="modal" />
@@ -193,23 +133,15 @@ export default function ResumeMatcherPage() {
         </header>
 
         {/* Main Area */}
-        <main className="flex-1 p-margin pb-24 lg:pb-margin overflow-y-auto w-full max-w-container-max mx-auto space-y-gutter">
-          
-          {/* Header Hero */}
-          <section className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 relative overflow-hidden shadow-sm">
-            <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-secondary-container/20 to-transparent pointer-events-none"></div>
-            <div className="flex items-center gap-4 relative z-10">
-              <div className="w-14 h-14 bg-secondary-container text-on-secondary-container rounded-xl flex items-center justify-center">
-                <span className="material-symbols-outlined text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>troubleshoot</span>
-              </div>
-              <div>
-                <h2 className="text-display-xl font-display-xl text-primary mb-1">Resume Matcher</h2>
-                <p className="text-body-lg text-on-surface-variant max-w-2xl">
-                  Upload your resume and paste a job description. We&apos;ll use NLP and AI to score your resume and give you tailored feedback.
-                </p>
-              </div>
-            </div>
-          </section>
+        <main className="flex-1 p-6 pb-24 lg:pb-6 overflow-y-auto w-full max-w-5xl mx-auto space-y-5">
+
+          {/* Page Header */}
+          <div className="pt-2 pb-1">
+            <h1 className="text-[26px] font-bold text-on-surface tracking-tight">Resume Matcher</h1>
+            <p className="text-[14px] text-on-surface-variant mt-1">
+              Upload your resume and paste a job description. We&apos;ll use NLP and AI to score and give tailored feedback.
+            </p>
+          </div>
 
           {!analysisResult && (
             <ResumeUpload 
@@ -270,18 +202,22 @@ export default function ResumeMatcherPage() {
       </div>
 
       {/* ===== BOTTOM NAV (Mobile) ===== */}
-      <nav className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-surface px-4 py-3 pb-safe border-t border-outline-variant shadow-lg lg:hidden rounded-t-xl">
-        <Link className="flex flex-col items-center justify-center text-secondary hover:text-primary active:scale-90 transition-transform duration-150" href="/dashboard">
-          <span className="material-symbols-outlined">home</span>
-          <span className="font-label-sm text-[10px]">Home</span>
+      <nav className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-surface-container-lowest px-4 py-3 border-t border-outline-variant lg:hidden">
+        <Link className="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="/dashboard">
+          <span className="material-symbols-outlined text-[22px]">home</span>
+          <span className="text-[10px] font-medium">Home</span>
         </Link>
-        <Link className="flex flex-col items-center justify-center text-secondary hover:text-primary active:scale-90 transition-transform duration-150" href="/interview-coach">
-          <span className="material-symbols-outlined">record_voice_over</span>
-          <span className="font-label-sm text-[10px]">Coach</span>
+        <Link className="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="/interview-coach">
+          <span className="material-symbols-outlined text-[22px]">psychology</span>
+          <span className="text-[10px] font-medium">Coach</span>
         </Link>
-        <Link className="flex flex-col items-center justify-center text-primary bg-secondary-container/20 rounded-full px-4 py-1 active:scale-90 transition-transform duration-150" href="/resume-matcher">
-          <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>document_scanner</span>
-          <span className="font-label-sm text-[10px]">Scanner</span>
+        <Link className="flex flex-col items-center gap-0.5 text-primary" href="/resume-matcher">
+          <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>description</span>
+          <span className="text-[10px] font-medium">Resume</span>
+        </Link>
+        <Link className="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" href="/activity">
+          <span className="material-symbols-outlined text-[22px]">history</span>
+          <span className="text-[10px] font-medium">Activity</span>
         </Link>
       </nav>
     </div>
