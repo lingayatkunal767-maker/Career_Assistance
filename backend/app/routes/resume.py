@@ -53,7 +53,7 @@ async def analyze_resume(
         job_skills = extract_skills(job_description)
         
         # Calculate ATS Score
-        ats_score = calculate_ats_score(resume_text, job_description)
+        ats_score = calculate_ats_score(resume_text, job_description, resume_skills, job_skills)
         
         # Skill Gap Analysis
         missing_skills = find_missing_skills(resume_skills, job_skills)
